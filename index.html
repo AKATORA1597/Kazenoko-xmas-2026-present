@@ -1421,11 +1421,287 @@
       margin-left: auto;
       transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* --- REAL-TIME SKY SYSTEM (DAY / EVENING / NIGHT + SANTA SLEIGH 18:00-04:59) --- */
+    #game-container.sky-day {
+      background: linear-gradient(180deg, #1b5c91 0%, #3787c8 42%, #68b0e2 78%, #264c73 100%);
+    }
+    #game-container.sky-evening {
+      background: linear-gradient(180deg, #27104e 0%, #6f2c7f 30%, #c84b31 68%, #ec8f36 100%);
+    }
+    #game-container.sky-night {
+      background: linear-gradient(180deg, #061024 0%, #0d2342 40%, #143d36 78%, #24090c 100%);
+    }
+    /* VIP Gold mode always takes visual priority for background while still showing night sleigh */
+    #game-container.vip-gold {
+      background: linear-gradient(180deg, #331e00 0%, #5e3800 28%, #8f1d1d 65%, #3a090c 100%) !important;
+    }
+
+    #sky-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .sky-aurora {
+      position: absolute;
+      top: -30px;
+      left: -25%;
+      width: 150%;
+      height: 220px;
+      background: radial-gradient(ellipse at 50% 40%, rgba(46, 213, 115, 0.28) 0%, rgba(0, 210, 211, 0.18) 38%, rgba(155, 89, 182, 0.14) 68%, transparent 80%);
+      filter: blur(18px);
+      opacity: 0;
+      transition: opacity 0.6s;
+      animation: auroraWave 8s ease-in-out infinite alternate;
+    }
+    #game-container.sky-night .sky-aurora {
+      opacity: 1;
+    }
+    @keyframes auroraWave {
+      0% { transform: translateX(-6%) skewX(-8deg) scaleY(0.95); }
+      100% { transform: translateX(6%) skewX(8deg) scaleY(1.12); }
+    }
+    .sky-stars-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.6s;
+    }
+    #game-container.sky-night .sky-stars-layer {
+      opacity: 1;
+    }
+    #game-container.sky-evening .sky-stars-layer {
+      opacity: 0.45;
+    }
+    .sky-star-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: #fffbe0;
+      box-shadow: 0 0 6px #fffbe0;
+      animation: twinkleStar 2.6s ease-in-out infinite alternate;
+    }
+    @keyframes twinkleStar {
+      0% { opacity: 0.25; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Night Santa Sleigh Silhouette (18:00 - 04:59 only!) */
+    #night-santa-sleigh {
+      position: absolute;
+      top: 52px;
+      right: -190px;
+      width: 168px;
+      height: 44px;
+      z-index: 12;
+      pointer-events: auto;
+      cursor: pointer;
+      display: none;
+      filter: drop-shadow(0 0 10px rgba(255, 235, 150, 0.75));
+      animation: sleighFlyAcross 16s linear infinite;
+    }
+    #night-santa-sleigh.active {
+      display: block;
+    }
+    @keyframes sleighFlyAcross {
+      0%   { transform: translateX(0) translateY(0px) rotate(-2deg); opacity: 0; }
+      6%   { opacity: 0.95; }
+      45%  { transform: translateX(-340px) translateY(-14px) rotate(1deg); opacity: 0.95; }
+      92%  { opacity: 0.95; }
+      100% { transform: translateX(-660px) translateY(4px) rotate(-3deg); opacity: 0; }
+    }
+
+    .sky-time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff8dc;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      border-radius: 14px;
+      padding: 2px 10px;
+      margin-bottom: 10px;
+    }
+
+    /* --- MENU SNOW ACCUMULATION & DIGGING TREASURE --- */
+    .menu-snow-section {
+      width: 100%;
+      max-width: 380px;
+      margin-top: 10px;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: linear-gradient(180deg, rgba(14, 30, 52, 0.42) 0%, rgba(25, 55, 88, 0.65) 100%);
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.35), 0 4px 14px rgba(0,0,0,0.28);
+    }
+    .menu-snow-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px 2px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #dff9fb;
+      pointer-events: none;
+    }
+    #menu-snow-canvas {
+      width: 100%;
+      height: 104px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .snow-treasure-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 340px;
+      width: 88%;
+      background: linear-gradient(135deg, #c0392b 0%, #e67e22 100%);
+      border: 2.5px solid #ffd700;
+      color: #fff;
+      border-radius: 18px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.55), 0 0 18px rgba(255,215,0,0.6);
+      z-index: 120;
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+    .snow-treasure-toast.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(14px);
+    }
+
+    /* --- 2P VERSUS CARD ON MENU --- */
+    .hockey-menu-card {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      text-align: left;
+      background: linear-gradient(115deg, #0984e3 0%, #2d3436 48%, #d63031 100%) !important;
+      border: 2px solid #74b9ff !important;
+      border-radius: 18px;
+      box-shadow: 0 5px 16px rgba(9, 132, 227, 0.35);
+      cursor: pointer;
+      transition: transform 0.14s;
+    }
+    .hockey-menu-card:active {
+      transform: scale(0.96);
+    }
+    .vs-badge-pill {
+      display: inline-block;
+      background: #ffd700;
+      color: #2d3436;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1.5px 7px;
+      border-radius: 10px;
+      margin-bottom: 2px;
+    }
+
+    /* --- GAME 8: 2P VERSUS CHRISTMAS AIR HOCKEY (SNOWBALL SMASH!) --- */
+    #hockey-screen {
+      padding: 46px 10px 10px;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, #102a43 0%, #071524 100%);
+    }
+    .hockey-arena-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      flex: 1;
+      min-height: 360px;
+      max-height: 600px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #74b9ff;
+      box-shadow: 0 0 26px rgba(116, 185, 255, 0.35), 0 10px 26px rgba(0,0,0,0.6);
+      background: #0b2239;
+      touch-action: none;
+    }
+    #hockey-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .hockey-score-top {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%) rotate(180deg);
+      background: rgba(9, 132, 227, 0.82);
+      border: 2px solid #74b9ff;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 3px 14px;
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .hockey-score-bottom {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(214, 48, 49, 0.82);
+      border: 2px solid #ff7675;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 3px 14px;
+      border-radius: 16px;
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+    .hockey-goal-flash {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(90deg, #ff9f1a, #ffd700);
+      color: #4a1000;
+      border: 3px solid #fff;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 8px 22px;
+      border-radius: 30px;
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.9);
+      pointer-events: none;
+      z-index: 22;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .hockey-goal-flash.hidden {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.75);
+    }
   </style>
 </head>
 <body>
 
 <div id="game-container">
+  <!-- Real-time Sky Backdrop (Aurora + Stars) -->
+  <div id="sky-backdrop">
+    <div class="sky-aurora"></div>
+    <div id="sky-stars-layer" class="sky-stars-layer"></div>
+  </div>
+
   <!-- Gold Sparkles Layer (Active in Secret Akatora Mode) -->
   <div id="gold-sparkles"></div>
 
@@ -1456,10 +1732,56 @@
 
   <!-- ================= SCREEN 0: PORTAL MENU ================= -->
   <div id="menu-screen" class="view-screen">
+    <!-- Night Santa Sleigh Silhouette (18:00 - 04:59 only!) -->
+    <div id="night-santa-sleigh" title="夜空のサンタさん！" onclick="onNightSleighTap()">
+      <svg viewBox="0 0 220 56" width="168" height="44" xmlns="http://www.w3.org/2000/svg">
+        <!-- Star trail -->
+        <circle cx="206" cy="24" r="2.2" fill="#ffeaa7" opacity="0.85"/>
+        <circle cx="195" cy="30" r="1.7" fill="#ffd700" opacity="0.7"/>
+        <circle cx="214" cy="32" r="1.4" fill="#fff" opacity="0.6"/>
+        <!-- Reins -->
+        <path d="M56 26 Q85 33 118 28" stroke="#ffeaa7" stroke-width="1.3" fill="none" opacity="0.75"/>
+        <!-- Front Reindeer silhouette -->
+        <g fill="#0c1322" stroke="#ffeaa7" stroke-width="0.7">
+          <ellipse cx="38" cy="29" rx="13" ry="6"/>
+          <path d="M27 27 L21 17 L14 18 L18 23 L25 31 Z"/>
+          <path d="M21 16 L18 8 M20 12 L24 9 M23 16 L26 9" stroke="#ffeaa7" stroke-width="1.2" fill="none"/>
+          <path d="M31 34 L26 44 M37 34 L36 45 M45 33 L50 43 M48 31 L55 39" stroke="#0c1322" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Red nose Rudolph! -->
+          <circle cx="14" cy="18" r="2.2" fill="#ff4757" stroke="none"/>
+        </g>
+        <!-- Second Reindeer silhouette -->
+        <g fill="#0c1322" stroke="#ffeaa7" stroke-width="0.7" transform="translate(38, 3) scale(0.92)">
+          <ellipse cx="38" cy="29" rx="13" ry="6"/>
+          <path d="M27 27 L21 17 L14 18 L18 23 L25 31 Z"/>
+          <path d="M21 16 L18 8 M23 16 L26 9" stroke="#ffeaa7" stroke-width="1.2" fill="none"/>
+          <path d="M31 34 L26 44 M37 34 L36 45 M45 33 L50 43" stroke="#0c1322" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <!-- Santa Sleigh + Santa + Gift Bag -->
+        <g fill="#0c1322" stroke="#ffeaa7" stroke-width="0.8">
+          <!-- Runner -->
+          <path d="M112 42 Q105 42 106 36 M110 42 L176 42 Q184 42 186 35" stroke="#ffd700" stroke-width="2.2" fill="none"/>
+          <line x1="126" y1="36" x2="124" y2="42" stroke="#ffd700" stroke-width="1.8"/>
+          <line x1="162" y1="36" x2="160" y2="42" stroke="#ffd700" stroke-width="1.8"/>
+          <!-- Sleigh Body -->
+          <path d="M115 24 Q122 38 145 38 L174 38 Q182 36 180 22 L166 26 Q150 32 130 27 Z"/>
+          <!-- Gift Sack -->
+          <circle cx="163" cy="21" r="10"/>
+          <circle cx="154" cy="23" r="7"/>
+          <!-- Santa -->
+          <circle cx="139" cy="21" r="6.5"/>
+          <circle cx="138" cy="13" r="4.5"/>
+          <path d="M134 11 L143 6 L146 11 Z" fill="#c0392b" stroke="#ffeaa7" stroke-width="0.6"/>
+          <circle cx="146" cy="11" r="1.6" fill="#fff" stroke="none"/>
+        </g>
+      </svg>
+    </div>
+
     <div class="portal-banner">🎄 あかとらサンタからのプレゼント 🎄</div>
-    <div id="user-greeting-badge" style="display: none; background: rgba(255,215,0,0.18); border: 1.5px solid #ffd700; border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 800; margin-bottom: 8px; color: #ffd700;">ようこそ、<span id="player-name-display">おともだち</span>！✨</div>
+    <div id="user-greeting-badge" style="display: none; background: rgba(255,215,0,0.18); border: 1.5px solid #ffd700; border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 800; margin-bottom: 6px; color: #ffd700;">ようこそ、<span id="player-name-display">おともだち</span>！✨</div>
     <h1 class="portal-title">クリスマス<br>ミニゲームランド</h1>
-    <div class="portal-subtitle">あそびたいゲームをえらんでね！✨</div>
+    <div class="portal-subtitle" style="margin-bottom: 6px;">あそびたいゲームをえらんでね！✨</div>
+    <div id="sky-time-chip" class="sky-time-chip">🌃 よるのサンタのまち</div>
 
     <!-- 6 Games Grid -->
     <div class="games-grid">
@@ -1500,7 +1822,18 @@
         <div class="game-badge">ゆびで削る運だめし</div>
       </div>
 
-      <!-- Secret Game 7: Akatora Splash (Hidden until secret nickname entered) -->
+      <!-- Game 7 (2P Versus): Christmas Air Hockey / Snowball Smash -->
+      <div class="hockey-menu-card" onclick="openGame('hockey')">
+        <div style="font-size: 34px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">🏒❄️</div>
+        <div style="flex: 1;">
+          <div class="vs-badge-pill">📱⚔️ スマホ1台で2人対戦！</div>
+          <div style="font-size: 14.5px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">雪玉スマッシュ！（エアホッケー）</div>
+          <div style="font-size: 10px; color: #dfe6e9; font-weight: 700;">むかいあって対決！1人CPUモードもあるよ</div>
+        </div>
+        <div style="font-size: 19px; color: #74b9ff; font-weight: 900;">▶</div>
+      </div>
+
+      <!-- Secret Game 8: Akatora Splash (Hidden until secret nickname entered) -->
       <div id="secret-splat-card" onclick="openGame('splat')">
         <div style="font-size: 36px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">🎨🔫</div>
         <div style="flex: 1;">
@@ -1520,6 +1853,15 @@
         <div class="letter-btn-sub">かぜのこのみんなへの特別メッセージをよむ 🎅</div>
       </div>
       <div style="font-size: 20px; color: #ffd700;">▶</div>
+    </div>
+
+    <!-- Interactive Menu Snow Accumulation & Digging Treasure -->
+    <div class="menu-snow-section">
+      <div class="menu-snow-header">
+        <span>❄️ ゆびで雪かきしてみよう！（なにか埋まってるかも…🎁）</span>
+        <span id="snow-found-counter" style="color:#ffd700;">🎁 0</span>
+      </div>
+      <canvas id="menu-snow-canvas"></canvas>
     </div>
 
     <!-- MusMus & Audio Credits -->
@@ -1954,6 +2296,74 @@
     </div>
   </div>
 
+  <!-- ================= SCREEN 8: 2P VERSUS CHRISTMAS AIR HOCKEY (SNOWBALL SMASH!) ================= -->
+  <div id="hockey-screen" class="view-screen hidden">
+    <div class="hockey-arena-wrap">
+      <div class="hockey-score-top">🦌 2P（あお）: <span id="hockey-score-p2">0</span></div>
+      <canvas id="hockey-canvas"></canvas>
+      <div class="hockey-score-bottom">🎅 1P（あか）: <span id="hockey-score-p1">0</span></div>
+      <div id="hockey-goal-flash" class="hockey-goal-flash hidden">🎉 GOAL!! 🎉</div>
+    </div>
+
+    <!-- Hockey Start Overlay -->
+    <div id="hockey-start-overlay" class="view-screen" style="background: rgba(8, 22, 40, 0.95);">
+      <div class="vs-badge-pill" style="font-size:11px; padding:3px 12px; margin-bottom:6px;">📱⚔️ 1台のスマホで白熱バトル！</div>
+      <h2 style="font-size: 22px; margin-bottom: 6px; color: #74b9ff;">🏒 雪玉スマッシュ！❄️</h2>
+      <p style="font-size: 12px; color: #dfe6e9; margin-bottom: 12px; line-height: 1.6;">
+        スマホを机に置いて、上と下から向かい合って対決！<br>
+        指をすばやく振ると<span style="color:#ffd700; font-weight:900;">🔥 ファイヤー雪玉スマッシュ！</span><br>
+        相手ゴールに雪玉をぶち込もう！
+      </p>
+
+      <div style="width: 100%; max-width: 290px; margin-bottom: 10px;">
+        <div style="font-size: 11.5px; color: #ffd700; margin-bottom: 5px; font-weight: 800;">👥 対戦モード</div>
+        <div class="diff-tabs">
+          <button class="diff-tab active" data-hockeymode="2p" onclick="setHockeyMode('2p')">👥 2人対戦</button>
+          <button class="diff-tab" data-hockeymode="cpu_easy" onclick="setHockeyMode('cpu_easy')">🤖 1人(ふつう)</button>
+          <button class="diff-tab" data-hockeymode="cpu_hard" onclick="setHockeyMode('cpu_hard')">🔥 1人(つよい)</button>
+        </div>
+      </div>
+
+      <div style="width: 100%; max-width: 260px; margin-bottom: 16px;">
+        <div style="font-size: 11.5px; color: #ffd700; margin-bottom: 5px; font-weight: 800;">🏆 何点先取で勝ち？</div>
+        <div class="diff-tabs">
+          <button class="diff-tab active" data-hockeygoal="5" onclick="setHockeyTargetScore(5)">5点先取</button>
+          <button class="diff-tab" data-hockeygoal="7" onclick="setHockeyTargetScore(7)">7点先取</button>
+        </div>
+      </div>
+
+      <button class="btn" style="background: linear-gradient(90deg, #0984e3, #d63031); border-bottom-color: #1e272e;" onclick="startHockeyGame()">対戦スタート！ 🏒</button>
+    </div>
+
+    <!-- Hockey Result Overlay (Dual-sided for 2P face-to-face!) -->
+    <div id="hockey-result-overlay" class="view-screen hidden" style="background: rgba(8, 22, 40, 0.96); justify-content: space-between; padding: 56px 16px 26px;">
+      <!-- Top side (rotated 180deg for 2P) -->
+      <div style="transform: rotate(180deg); text-align: center; padding: 8px 14px; background: rgba(9,132,227,0.22); border: 2px solid #74b9ff; border-radius: 16px; width: 100%; max-width: 290px;">
+        <div style="font-size: 11px; color: #74b9ff; font-weight: 800;">🦌 2P（トナカイチーム）</div>
+        <div id="hockey-res-p2-msg" style="font-size: 22px; font-weight: 900; color: #ffd700;">WIN! 🏆</div>
+        <div style="font-size: 14px; font-weight: 900;">スコア: <span id="hockey-res-p2-score">0</span></div>
+      </div>
+
+      <!-- Center controls -->
+      <div style="display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 240px; align-items: center;">
+        <div id="hockey-res-summary" style="font-size: 14px; font-weight: 900; color: #fff; margin-bottom: 2px;">5 - 3</div>
+        <button class="btn btn-green btn-small" style="width:100%;" onclick="startHockeyGame()">もう一回たいせん！ 🔄</button>
+        <button class="btn btn-gold btn-small" style="width:100%;" onclick="showHockeyStartOverlay()">モードをかえる ⚙️</button>
+        <button class="btn btn-small" style="width:100%; background:#57606f; border-bottom-color:#2f3542;" onclick="backToMenu()">メニューにもどる 🏠</button>
+      </div>
+
+      <!-- Bottom side (normal for 1P) -->
+      <div style="text-align: center; padding: 8px 14px; background: rgba(214,48,49,0.22); border: 2px solid #ff7675; border-radius: 16px; width: 100%; max-width: 290px;">
+        <div style="font-size: 11px; color: #ff7675; font-weight: 800;">🎅 1P（サンタチーム）</div>
+        <div id="hockey-res-p1-msg" style="font-size: 22px; font-weight: 900; color: #ffd700;">WIN! 🏆</div>
+        <div style="font-size: 14px; font-weight: 900;">スコア: <span id="hockey-res-p1-score">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snow Digging / Night Sleigh Surprise Toast -->
+  <div id="snow-treasure-toast" class="snow-treasure-toast hidden"></div>
+
   <!-- ================= SECRET UNLOCK CELEBRATION MODAL ================= -->
   <div id="secret-unlock-modal" class="hidden">
     <div class="secret-modal-card">
@@ -2013,6 +2423,7 @@
     scratch: 'MusMus-BGM-097.ogg',
     memory: 'fuyu-no-bell-no-yo.mp3',
     splat: 'MusMus-BGM-121.mp3',
+    hockey: 'bakuretsu-tonakai-race.mp3',
     rhythm: null // リズムゲームはベルの演奏音を楽しむためBGMなし
   };
 
@@ -2558,6 +2969,13 @@
       resizeSplatCanvas();
       activeScreen = 'splat';
       switchBGM('splat');
+    } else if (gameName === 'hockey') {
+      document.getElementById('hockey-screen').classList.remove('hidden');
+      document.getElementById('hockey-start-overlay').classList.remove('hidden');
+      document.getElementById('hockey-result-overlay').classList.add('hidden');
+      resizeHockeyCanvas();
+      activeScreen = 'hockey';
+      switchBGM('hockey');
     }
   }
   window.openGame = openGame;
@@ -2570,6 +2988,7 @@
     stopRhythmGame();
     stopEduGame();
     stopSplatGame();
+    stopHockeyGame();
     document.querySelectorAll('.view-screen').forEach(s => s.classList.add('hidden'));
     document.getElementById('menu-screen').classList.remove('hidden');
     homeBtn.style.visibility = 'hidden';
@@ -2594,6 +3013,8 @@
   window.stopEduGame = stopEduGame;
   window.startSplatGame = startSplatGame;
   window.stopSplatGame = stopSplatGame;
+  window.startHockeyGame = startHockeyGame;
+  window.stopHockeyGame = stopHockeyGame;
   window.openSantaLetter = openSantaLetter;
   window.closeSantaLetter = closeSantaLetter;
 
@@ -6146,6 +6567,986 @@
     } else {
       playTone(330, 'triangle', 0.25, 0.28);
     }
+  }
+
+  // ========================================================
+  // REAL-TIME SKY SYSTEM & NIGHT SANTA SLEIGH (18:00 - 04:59)
+  // ========================================================
+  let currentSkyTheme = 'night';
+  let snowToastTimer = null;
+
+  function showSnowTreasureToast(msg) {
+    const el = document.getElementById('snow-treasure-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (snowToastTimer) clearTimeout(snowToastTimer);
+    snowToastTimer = setTimeout(() => {
+      el.classList.add('hidden');
+    }, 3400);
+  }
+
+  function initSkyStars() {
+    const layer = document.getElementById('sky-stars-layer');
+    if (!layer) return;
+    layer.innerHTML = '';
+    for (let i = 0; i < 28; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'sky-star-dot';
+      const sz = 2 + (i % 3) * 1.3;
+      dot.style.width = `${sz}px`;
+      dot.style.height = `${sz}px`;
+      dot.style.left = `${(i * 13.7 + 5) % 94}%`;
+      dot.style.top = `${(i * 7.9 + 3) % 48}%`;
+      dot.style.animationDelay = `${(i * 0.37) % 2.6}s`;
+      layer.appendChild(dot);
+    }
+  }
+
+  function applySkyByHour(hour) {
+    const container = document.getElementById('game-container');
+    const sleigh = document.getElementById('night-santa-sleigh');
+    const chip = document.getElementById('sky-time-chip');
+    if (!container) return;
+
+    container.classList.remove('sky-day', 'sky-evening', 'sky-night');
+
+    const isNightSleighHour = (hour >= 18 || hour <= 4);
+
+    if (hour >= 6 && hour <= 15) {
+      currentSkyTheme = 'day';
+      container.classList.add('sky-day');
+      if (chip) chip.textContent = '☀️ ひるのサンタのまち（白い雪の青空）';
+    } else if (hour >= 16 && hour <= 17) {
+      currentSkyTheme = 'evening';
+      container.classList.add('sky-evening');
+      if (chip) chip.textContent = '🌇 ゆうがたのサンタのまち（茜色の空）';
+    } else {
+      currentSkyTheme = 'night';
+      container.classList.add('sky-night');
+      if (chip) {
+        chip.textContent = isNightSleighHour
+          ? '🌃 よるのサンタのまち（空にサンタが…🛷✨）'
+          : '🌌 あけがたのサンタのまち（星とオーロラ）';
+      }
+    }
+
+    if (sleigh) {
+      sleigh.classList.toggle('active', isNightSleighHour);
+    }
+    return currentSkyTheme;
+  }
+  window.applySkyByHour = applySkyByHour;
+
+  window.onNightSleighTap = function() {
+    initAudio();
+    // Jingle bells chime!
+    playBellNote(659.25, 0.16, 0.28);
+    setTimeout(() => playBellNote(659.25, 0.16, 0.28), 110);
+    setTimeout(() => playBellNote(659.25, 0.28, 0.34), 220);
+    setTimeout(() => playBellNote(783.99, 0.36, 0.36), 360);
+    launchConfetti();
+    showSnowTreasureToast(`🛷 夜空のサンタさんを見つけたね！\n「ホーッホッホ！${userNickname}、メリークリスマスじゃ！✨」`);
+  };
+
+  initSkyStars();
+  applySkyByHour(new Date().getHours());
+  const skyClockInterval = setInterval(() => {
+    applySkyByHour(new Date().getHours());
+  }, 60000);
+  if (skyClockInterval && skyClockInterval.unref) skyClockInterval.unref();
+
+  // ========================================================
+  // MENU INTERACTIVE SNOW ACCUMULATION & DIGGING TREASURE
+  // ========================================================
+  const SNOW_W = 360;
+  const SNOW_H = 104;
+  const snowCanvas = document.getElementById('menu-snow-canvas');
+  const snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+  let snowHeights = new Float32Array(SNOW_W);
+  let snowFlakes = [];
+  let snowDigParticles = [];
+  let snowGift = null;
+  let snowGiftsFound = 0;
+  let snowPointerDown = false;
+  let snowLastSfx = 0;
+
+  function spawnHiddenSnowGift() {
+    const isGold = Math.random() < 0.28;
+    const gx = 52 + Math.floor(Math.random() * (SNOW_W - 104));
+    snowGift = {
+      x: gx,
+      y: SNOW_H - 18,
+      isGold,
+      found: false,
+      popAnim: 0
+    };
+    // Ensure snow gently covers the newly hidden gift
+    for (let dx = -34; dx <= 34; dx++) {
+      const ix = gx + dx;
+      if (ix >= 0 && ix < SNOW_W) {
+        const cover = 36 + Math.cos((dx / 34) * (Math.PI / 2)) * 16;
+        if (snowHeights[ix] < cover) snowHeights[ix] = cover;
+      }
+    }
+  }
+
+  function playSoundSnowDig() {
+    if (!soundEnabled || !audioCtx) return;
+    const nowMs = Date.now();
+    if (nowMs - snowLastSfx < 95) return;
+    snowLastSfx = nowMs;
+    try {
+      const now = audioCtx.currentTime;
+      const nBuf = getNoiseBuffer();
+      if (nBuf) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = nBuf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1600 + Math.random() * 500, now);
+        filter.Q.setValueAtTime(1.2, now);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start(now);
+        src.stop(now + 0.09);
+      }
+    } catch(e) {}
+  }
+
+  function initMenuSnow() {
+    if (snowCanvas) {
+      snowCanvas.width = SNOW_W;
+      snowCanvas.height = SNOW_H;
+    }
+    for (let x = 0; x < SNOW_W; x++) {
+      snowHeights[x] = 32 + Math.sin(x * 0.045) * 6 + Math.cos(x * 0.02) * 4;
+    }
+    snowFlakes = [];
+    for (let i = 0; i < 28; i++) {
+      snowFlakes.push({
+        x: Math.random() * SNOW_W,
+        y: Math.random() * SNOW_H,
+        r: 1.5 + Math.random() * 2.2,
+        vy: 0.45 + Math.random() * 0.65,
+        vx: (Math.random() - 0.5) * 0.35
+      });
+    }
+    spawnHiddenSnowGift();
+  }
+
+  function digSnowAt(cx, cy) {
+    const radius = 24;
+    let dug = 0;
+    const x0 = Math.max(0, Math.floor(cx - radius));
+    const x1 = Math.min(SNOW_W - 1, Math.ceil(cx + radius));
+    for (let x = x0; x <= x1; x++) {
+      const dx = x - cx;
+      const depthFactor = Math.sqrt(Math.max(0, 1 - (dx / radius) * (dx / radius)));
+      const targetH = Math.max(5, SNOW_H - cy - depthFactor * 14);
+      if (snowHeights[x] > targetH) {
+        const diff = Math.min(snowHeights[x] - targetH, 9 * depthFactor);
+        snowHeights[x] = Math.max(5, snowHeights[x] - diff);
+        dug += diff;
+      }
+    }
+    if (dug > 1) {
+      playSoundSnowDig();
+      for (let i = 0; i < 5; i++) {
+        snowDigParticles.push({
+          x: cx + (Math.random() - 0.5) * 18,
+          y: Math.min(SNOW_H - 8, cy + (Math.random() - 0.5) * 8),
+          vx: (Math.random() - 0.5) * 3.8,
+          vy: -1.8 - Math.random() * 2.6,
+          r: 2 + Math.random() * 2.4,
+          life: 24
+        });
+      }
+    }
+
+    // Check if the hidden gift under snow is uncovered!
+    if (snowGift && !snowGift.found) {
+      const distToGift = Math.hypot(cx - snowGift.x, cy - snowGift.y);
+      const coverAtGift = snowHeights[Math.max(0, Math.min(SNOW_W - 1, Math.round(snowGift.x)))];
+      if (distToGift < 30 && coverAtGift <= 22) {
+        snowGift.found = true;
+        snowGift.popAnim = 42;
+        snowGiftsFound++;
+        const cntEl = document.getElementById('snow-found-counter');
+        if (cntEl) cntEl.textContent = `🎁 ${snowGiftsFound}`;
+
+        initAudio();
+        playSoundSuccess();
+        setTimeout(() => playBellNote(1046.5, 0.35, 0.36), 140);
+        launchConfetti();
+
+        const normalMsgs = [
+          `🎁 雪の下からプレゼントを発見！\n「雪かきありがとう！${userNickname}にいいことあるよ✨」`,
+          `🎁 あったかプレゼント掘り出した！\n「あかとらサンタがこっそり埋めておいたんじゃよ🎅」`,
+          `🎁 キラキラの小さな贈り物ゲット！\n「寒い日も笑顔で元気にすごしてね❄️✨」`,
+          `🎁 ひみつのクリスマス宝箱！\n「見つけるのが上手じゃな！さすが${userNickname}！🌟」`
+        ];
+        const msg = snowGift.isGold
+          ? `✨👑 超レア！黄金のプレゼントを掘り当てた！！ 👑✨\n「大当たりじゃ！${userNickname}に最高のクリスマスを！🎅🎄」`
+          : normalMsgs[snowGiftsFound % normalMsgs.length];
+        showSnowTreasureToast(msg);
+
+        setTimeout(() => {
+          spawnHiddenSnowGift();
+        }, 3200);
+      }
+    }
+  }
+
+  function stepMenuSnow() {
+    // Update falling snow & gently accumulate!
+    for (let i = 0; i < snowFlakes.length; i++) {
+      const f = snowFlakes[i];
+      f.x += f.vx;
+      f.y += f.vy;
+      if (f.x < 0) f.x = SNOW_W - 1;
+      if (f.x >= SNOW_W) f.x = 0;
+
+      const ix = Math.max(0, Math.min(SNOW_W - 1, Math.floor(f.x)));
+      const surfaceY = SNOW_H - snowHeights[ix];
+      if (f.y >= surfaceY) {
+        // Accumulate snow gently up to 74px height
+        if (snowHeights[ix] < 74) {
+          for (let d = -3; d <= 3; d++) {
+            const nx = ix + d;
+            if (nx >= 0 && nx < SNOW_W) {
+              snowHeights[nx] = Math.min(74, snowHeights[nx] + (0.28 - Math.abs(d) * 0.05));
+            }
+          }
+        }
+        f.y = -4;
+        f.x = Math.random() * SNOW_W;
+      }
+    }
+
+    // Gentle smoothing so snow mounds look soft and natural
+    for (let x = 1; x < SNOW_W - 1; x++) {
+      snowHeights[x] = snowHeights[x] * 0.96 + (snowHeights[x - 1] + snowHeights[x + 1]) * 0.02;
+    }
+
+    // Update digging splash particles
+    for (let i = snowDigParticles.length - 1; i >= 0; i--) {
+      const p = snowDigParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.16;
+      p.life--;
+      if (p.life <= 0) snowDigParticles.splice(i, 1);
+    }
+
+    if (snowGift && snowGift.found && snowGift.popAnim > 0) {
+      snowGift.popAnim--;
+    }
+  }
+
+  function renderMenuSnow() {
+    if (!snowCtx || !snowCtx.lineTo || !snowCtx.closePath) return;
+    snowCtx.clearRect(0, 0, SNOW_W, SNOW_H);
+
+    // 1. Draw hidden gift on ground layer (behind snow!)
+    if (snowGift) {
+      snowCtx.save();
+      const popOffset = snowGift.found ? (42 - snowGift.popAnim) * 1.1 : 0;
+      const alpha = snowGift.found ? Math.max(0, snowGift.popAnim / 42) : 1;
+      snowCtx.globalAlpha = alpha;
+      snowCtx.font = snowGift.isGold ? '26px sans-serif' : '23px sans-serif';
+      snowCtx.textAlign = 'center';
+      snowCtx.textBaseline = 'middle';
+      if (snowGift.isGold) {
+        snowCtx.fillStyle = 'rgba(255, 215, 0, 0.38)';
+        snowCtx.beginPath();
+        snowCtx.arc(snowGift.x, snowGift.y - popOffset, 16, 0, Math.PI * 2);
+        snowCtx.fill();
+      }
+      snowCtx.fillText('🎁', snowGift.x, snowGift.y - popOffset);
+      snowCtx.restore();
+    }
+
+    // 2. Draw accumulated snow drift polygon
+    snowCtx.fillStyle = '#f4f9ff';
+    snowCtx.beginPath();
+    snowCtx.moveTo(0, SNOW_H);
+    for (let x = 0; x < SNOW_W; x += 2) {
+      snowCtx.lineTo(x, SNOW_H - snowHeights[x]);
+    }
+    snowCtx.lineTo(SNOW_W, SNOW_H - snowHeights[SNOW_W - 1]);
+    snowCtx.lineTo(SNOW_W, SNOW_H);
+    snowCtx.closePath();
+    snowCtx.fill();
+
+    // Soft icy top highlight along snow ridge
+    snowCtx.strokeStyle = 'rgba(180, 225, 255, 0.85)';
+    snowCtx.lineWidth = 2;
+    snowCtx.beginPath();
+    for (let x = 0; x < SNOW_W; x += 3) {
+      const sy = SNOW_H - snowHeights[x];
+      if (x === 0) snowCtx.moveTo(x, sy);
+      else snowCtx.lineTo(x, sy);
+    }
+    snowCtx.stroke();
+
+    // Faint golden shimmer clue above buried gift
+    if (snowGift && !snowGift.found) {
+      const surfY = SNOW_H - snowHeights[Math.max(0, Math.min(SNOW_W - 1, Math.round(snowGift.x)))];
+      const shimmer = 0.25 + Math.abs(Math.sin(Date.now() * 0.004)) * 0.55;
+      snowCtx.fillStyle = `rgba(255, 215, 0, ${shimmer.toFixed(2)})`;
+      snowCtx.beginPath();
+      snowCtx.arc(snowGift.x, Math.max(10, surfY - 6), 3.2, 0, Math.PI * 2);
+      snowCtx.fill();
+    }
+
+    // 3. Draw falling snow flakes
+    snowCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    snowFlakes.forEach(f => {
+      snowCtx.beginPath();
+      snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      snowCtx.fill();
+    });
+
+    // 4. Draw digging splash particles
+    snowDigParticles.forEach(p => {
+      snowCtx.fillStyle = `rgba(255, 255, 255, ${(p.life / 24).toFixed(2)})`;
+      snowCtx.beginPath();
+      snowCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      snowCtx.fill();
+    });
+  }
+
+  function menuSnowLoop() {
+    if (activeScreen === 'menu') {
+      stepMenuSnow();
+      renderMenuSnow();
+    }
+    requestAnimationFrame(menuSnowLoop);
+  }
+
+  if (snowCanvas) {
+    const getSnowCoords = (e) => {
+      const rect = snowCanvas.getBoundingClientRect ? snowCanvas.getBoundingClientRect() : { left: 0, top: 0, width: SNOW_W, height: SNOW_H };
+      const pt = e.touches ? e.touches[0] : e;
+      if (!pt) return null;
+      return {
+        x: ((pt.clientX - rect.left) / (rect.width || SNOW_W)) * SNOW_W,
+        y: ((pt.clientY - rect.top) / (rect.height || SNOW_H)) * SNOW_H
+      };
+    };
+    snowCanvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      snowPointerDown = true;
+      const p = getSnowCoords(e);
+      if (p) digSnowAt(p.x, p.y);
+    }, { passive: false });
+    snowCanvas.addEventListener('touchmove', e => {
+      if (!snowPointerDown) return;
+      e.preventDefault();
+      const p = getSnowCoords(e);
+      if (p) digSnowAt(p.x, p.y);
+    }, { passive: false });
+    snowCanvas.addEventListener('touchend', () => { snowPointerDown = false; });
+    snowCanvas.addEventListener('mousedown', e => {
+      snowPointerDown = true;
+      const p = getSnowCoords(e);
+      if (p) digSnowAt(p.x, p.y);
+    });
+    window.addEventListener('mousemove', e => {
+      if (!snowPointerDown || activeScreen !== 'menu') return;
+      const p = getSnowCoords(e);
+      if (p) digSnowAt(p.x, p.y);
+    });
+    window.addEventListener('mouseup', () => { snowPointerDown = false; });
+  }
+
+  initMenuSnow();
+  menuSnowLoop();
+
+  // ========================================================
+  // GAME 8: 2P VERSUS CHRISTMAS AIR HOCKEY (SNOWBALL SMASH!)
+  // ========================================================
+  const HK_W = 340;
+  const HK_H = 500;
+  const HK_GOAL_W = 128;
+  const HK_GOAL_LEFT = (HK_W - HK_GOAL_W) / 2;
+  const HK_GOAL_RIGHT = HK_GOAL_LEFT + HK_GOAL_W;
+  const HK_PADDLE_R = 26;
+  const HK_PUCK_R = 14;
+
+  let hockeyRunning = false;
+  let hockeyMode = '2p'; // '2p' | 'cpu_easy' | 'cpu_hard'
+  let hockeyTargetScore = 5;
+  let hockeyScoreP1 = 0; // Bottom (Red Santa)
+  let hockeyScoreP2 = 0; // Top (Blue Reindeer)
+  let hockeyAnimId = null;
+  let hockeyPauseFrames = 0;
+  let hockeyShakeFrames = 0;
+
+  let hkP1 = { x: HK_W / 2, y: HK_H - 72, tx: HK_W / 2, ty: HK_H - 72, vx: 0, vy: 0, touchId: null };
+  let hkP2 = { x: HK_W / 2, y: 72, tx: HK_W / 2, ty: 72, vx: 0, vy: 0, touchId: null };
+  let hkPuck = { x: HK_W / 2, y: HK_H / 2, vx: 0, vy: 0, fire: false, trail: [] };
+  let hkParticles = [];
+  const hkKeys = {};
+
+  const hockeyCanvas = document.getElementById('hockey-canvas');
+  const hockeyCtx = hockeyCanvas ? hockeyCanvas.getContext('2d') : null;
+
+  function resizeHockeyCanvas() {
+    if (!hockeyCanvas) return;
+    hockeyCanvas.width = HK_W;
+    hockeyCanvas.height = HK_H;
+  }
+
+  function playSoundHockeyHit(isSmash = false) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = isSmash ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(isSmash ? 680 : 420, now);
+      osc.frequency.exponentialRampToValueAtTime(isSmash ? 180 : 190, now + (isSmash ? 0.14 : 0.08));
+      gain.gain.setValueAtTime(isSmash ? 0.36 : 0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (isSmash ? 0.16 : 0.09));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    } catch(e) {}
+  }
+
+  function playSoundHockeyWall() {
+    if (!soundEnabled || !audioCtx) return;
+    playTone(260, 'sine', 0.06, 0.16);
+  }
+
+  window.setHockeyMode = function(mode) {
+    hockeyMode = mode;
+    document.querySelectorAll('[data-hockeymode]').forEach(tab => {
+      tab.classList.toggle('active', tab.dataset.hockeymode === mode);
+    });
+    playTone(580, 'triangle', 0.08, 0.24);
+  };
+
+  window.setHockeyTargetScore = function(pts) {
+    hockeyTargetScore = pts;
+    document.querySelectorAll('[data-hockeygoal]').forEach(tab => {
+      tab.classList.toggle('active', parseInt(tab.dataset.hockeygoal, 10) === pts);
+    });
+    playTone(660, 'triangle', 0.08, 0.24);
+  };
+
+  window.showHockeyStartOverlay = function() {
+    stopHockeyGame();
+    document.getElementById('hockey-result-overlay').classList.add('hidden');
+    document.getElementById('hockey-start-overlay').classList.remove('hidden');
+  };
+
+  function resetHockeyRound(serveToP1 = true) {
+    hkP1.x = HK_W / 2; hkP1.y = HK_H - 72; hkP1.tx = hkP1.x; hkP1.ty = hkP1.y; hkP1.vx = 0; hkP1.vy = 0;
+    hkP2.x = HK_W / 2; hkP2.y = 72;        hkP2.tx = hkP2.x; hkP2.ty = hkP2.y; hkP2.vx = 0; hkP2.vy = 0;
+    hkPuck.x = HK_W / 2;
+    hkPuck.y = serveToP1 ? HK_H * 0.56 : HK_H * 0.44;
+    hkPuck.vx = (Math.random() - 0.5) * 1.6;
+    hkPuck.vy = 0;
+    hkPuck.fire = false;
+    hkPuck.trail = [];
+    hockeyPauseFrames = 36;
+  }
+
+  function spawnHockeyBurst(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 2 + Math.random() * 4.5;
+      hkParticles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        color,
+        r: 2.5 + Math.random() * 3,
+        life: 24 + Math.floor(Math.random() * 14)
+      });
+    }
+  }
+
+  function showHockeyGoalBanner(text) {
+    const el = document.getElementById('hockey-goal-flash');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 850);
+  }
+
+  function resolvePaddlePuckCollision(paddle, isP1) {
+    const dx = hkPuck.x - paddle.x;
+    const dy = hkPuck.y - paddle.y;
+    const dist = Math.hypot(dx, dy);
+    const minDist = HK_PADDLE_R + HK_PUCK_R;
+    if (dist < minDist && dist > 0.001) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      // Push puck cleanly outside paddle
+      hkPuck.x = paddle.x + nx * (minDist + 0.5);
+      hkPuck.y = paddle.y + ny * (minDist + 0.5);
+
+      const relVx = hkPuck.vx - paddle.vx;
+      const relVy = hkPuck.vy - paddle.vy;
+      const dot = relVx * nx + relVy * ny;
+
+      if (dot < 0) {
+        hkPuck.vx -= 1.85 * dot * nx;
+        hkPuck.vy -= 1.85 * dot * ny;
+      }
+      // Transfer paddle smash momentum!
+      hkPuck.vx += paddle.vx * 0.65 + nx * 1.8;
+      hkPuck.vy += paddle.vy * 0.65 + ny * 1.8;
+
+      const speed = Math.hypot(hkPuck.vx, hkPuck.vy);
+      const maxSpd = 15.5;
+      if (speed > maxSpd) {
+        hkPuck.vx = (hkPuck.vx / speed) * maxSpd;
+        hkPuck.vy = (hkPuck.vy / speed) * maxSpd;
+      }
+      const isSmash = speed >= 10.2;
+      hkPuck.fire = isSmash;
+      playSoundHockeyHit(isSmash);
+      spawnHockeyBurst(hkPuck.x, hkPuck.y, isSmash ? '#ffd700' : (isP1 ? '#ff7675' : '#74b9ff'), isSmash ? 14 : 7);
+      if (isSmash) hockeyShakeFrames = 6;
+    }
+  }
+
+  function updateHockeyCPU() {
+    const isHard = hockeyMode === 'cpu_hard';
+    const maxSpd = isHard ? 6.6 : 4.2;
+    let targetX = HK_W / 2;
+    let targetY = 66;
+
+    if (hkPuck.y < HK_H * 0.54) {
+      // Attack puck in top half!
+      targetX = hkPuck.x;
+      targetY = Math.min(HK_H / 2 - HK_PADDLE_R - 4, hkPuck.y - 8);
+      if (hkPuck.y < hkP2.y) {
+        // Avoid own-goal: pull back toward center behind puck
+        targetY = Math.max(HK_PADDLE_R + 8, hkPuck.y - 26);
+      }
+    } else {
+      // Defend goal mouth smoothly
+      targetX = HK_W / 2 + (hkPuck.x - HK_W / 2) * (isHard ? 0.55 : 0.35);
+      targetY = isHard ? 74 : 58;
+    }
+
+    const dx = targetX - hkP2.x;
+    const dy = targetY - hkP2.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 1) {
+      const move = Math.min(d, maxSpd);
+      hkP2.tx = hkP2.x + (dx / d) * move;
+      hkP2.ty = hkP2.y + (dy / d) * move;
+    }
+  }
+
+  function stepHockeySimulation() {
+    if (hockeyShakeFrames > 0) hockeyShakeFrames--;
+
+    // Keyboard fallback for PC 2P (WASD)
+    if (hockeyMode === '2p') {
+      const kSpd = 7;
+      if (hkKeys['a'] || hkKeys['A']) hkP2.tx -= kSpd;
+      if (hkKeys['d'] || hkKeys['D']) hkP2.tx += kSpd;
+      if (hkKeys['w'] || hkKeys['W']) hkP2.ty -= kSpd;
+      if (hkKeys['s'] || hkKeys['S']) hkP2.ty += kSpd;
+    } else {
+      updateHockeyCPU();
+    }
+
+    // Clamp paddle targets to respective halves
+    hkP1.tx = Math.max(HK_PADDLE_R + 4, Math.min(HK_W - HK_PADDLE_R - 4, hkP1.tx));
+    hkP1.ty = Math.max(HK_H / 2 + HK_PADDLE_R + 2, Math.min(HK_H - HK_PADDLE_R - 4, hkP1.ty));
+
+    hkP2.tx = Math.max(HK_PADDLE_R + 4, Math.min(HK_W - HK_PADDLE_R - 4, hkP2.tx));
+    hkP2.ty = Math.max(HK_PADDLE_R + 4, Math.min(HK_H / 2 - HK_PADDLE_R - 2, hkP2.ty));
+
+    // Smoothly track finger & compute velocity for smash physics
+    const prev1X = hkP1.x, prev1Y = hkP1.y;
+    hkP1.x += (hkP1.tx - hkP1.x) * 0.55;
+    hkP1.y += (hkP1.ty - hkP1.y) * 0.55;
+    hkP1.vx = hkP1.x - prev1X;
+    hkP1.vy = hkP1.y - prev1Y;
+
+    const prev2X = hkP2.x, prev2Y = hkP2.y;
+    hkP2.x += (hkP2.tx - hkP2.x) * 0.55;
+    hkP2.y += (hkP2.ty - hkP2.y) * 0.55;
+    hkP2.vx = hkP2.x - prev2X;
+    hkP2.vy = hkP2.y - prev2Y;
+
+    // Update particles
+    for (let i = hkParticles.length - 1; i >= 0; i--) {
+      const p = hkParticles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      p.life--;
+      if (p.life <= 0) hkParticles.splice(i, 1);
+    }
+
+    if (hockeyPauseFrames > 0) {
+      hockeyPauseFrames--;
+      return;
+    }
+
+    // 2 substeps per frame so fast smash never tunnels through paddles or walls!
+    for (let sub = 0; sub < 2; sub++) {
+      hkPuck.x += hkPuck.vx * 0.5;
+      hkPuck.y += hkPuck.vy * 0.5;
+
+      // Ice friction (very low for smooth air hockey glide)
+      hkPuck.vx *= 0.996;
+      hkPuck.vy *= 0.996;
+      if (Math.hypot(hkPuck.vx, hkPuck.vy) < 7.5) hkPuck.fire = false;
+
+      // Left & Right wall bounce
+      if (hkPuck.x - HK_PUCK_R < 4) {
+        hkPuck.x = 4 + HK_PUCK_R;
+        hkPuck.vx = Math.abs(hkPuck.vx) * 0.96;
+        playSoundHockeyWall();
+      } else if (hkPuck.x + HK_PUCK_R > HK_W - 4) {
+        hkPuck.x = HK_W - 4 - HK_PUCK_R;
+        hkPuck.vx = -Math.abs(hkPuck.vx) * 0.96;
+        playSoundHockeyWall();
+      }
+
+      const inGoalMouthX = (hkPuck.x > HK_GOAL_LEFT + HK_PUCK_R * 0.4 && hkPuck.x < HK_GOAL_RIGHT - HK_PUCK_R * 0.4);
+
+      // Top wall / 2P Goal check
+      if (hkPuck.y - HK_PUCK_R < 4) {
+        if (inGoalMouthX) {
+          if (hkPuck.y < -6) {
+            onHockeyGoal(1); // P1 scores!
+            return;
+          }
+        } else {
+          hkPuck.y = 4 + HK_PUCK_R;
+          hkPuck.vy = Math.abs(hkPuck.vy) * 0.96;
+          playSoundHockeyWall();
+        }
+      }
+      // Bottom wall / 1P Goal check
+      if (hkPuck.y + HK_PUCK_R > HK_H - 4) {
+        if (inGoalMouthX) {
+          if (hkPuck.y > HK_H + 6) {
+            onHockeyGoal(2); // P2 scores!
+            return;
+          }
+        } else {
+          hkPuck.y = HK_H - 4 - HK_PUCK_R;
+          hkPuck.vy = -Math.abs(hkPuck.vy) * 0.96;
+          playSoundHockeyWall();
+        }
+      }
+
+      resolvePaddlePuckCollision(hkP1, true);
+      resolvePaddlePuckCollision(hkP2, false);
+    }
+
+    // Record puck trail
+    hkPuck.trail.push({ x: hkPuck.x, y: hkPuck.y, fire: hkPuck.fire });
+    if (hkPuck.trail.length > 10) hkPuck.trail.shift();
+  }
+
+  function onHockeyGoal(scorer) {
+    if (scorer === 1) hockeyScoreP1++;
+    else hockeyScoreP2++;
+
+    const s1 = document.getElementById('hockey-score-p1');
+    const s2 = document.getElementById('hockey-score-p2');
+    if (s1) s1.textContent = hockeyScoreP1;
+    if (s2) s2.textContent = hockeyScoreP2;
+
+    hockeyShakeFrames = 14;
+    spawnHockeyBurst(HK_W / 2, scorer === 1 ? 18 : HK_H - 18, scorer === 1 ? '#ff4757' : '#00a8ff', 28);
+    playSoundSuccess();
+    setTimeout(() => playBellNote(scorer === 1 ? 880 : 783.99, 0.3, 0.35), 90);
+    showHockeyGoalBanner(scorer === 1 ? '🎅 1P GOAL!! 🎉' : '🦌 2P GOAL!! 🎉');
+
+    if (hockeyScoreP1 >= hockeyTargetScore || hockeyScoreP2 >= hockeyTargetScore) {
+      setTimeout(endHockeyGame, 650);
+    } else {
+      resetHockeyRound(scorer === 2);
+    }
+  }
+
+  function renderHockeyGame() {
+    if (!hockeyCtx) return;
+    hockeyCtx.save();
+
+    if (hockeyShakeFrames > 0) {
+      hockeyCtx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+    }
+
+    // 1. Ice Rink Floor
+    hockeyCtx.fillStyle = '#0e2a47';
+    hockeyCtx.fillRect(0, 0, HK_W, HK_H);
+
+    // Subtle ice sheen stripes
+    hockeyCtx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    hockeyCtx.fillRect(0, 0, HK_W, HK_H / 2);
+
+    // Center line & center ice circle
+    hockeyCtx.strokeStyle = 'rgba(116, 185, 255, 0.55)';
+    hockeyCtx.lineWidth = 3;
+    hockeyCtx.beginPath();
+    hockeyCtx.moveTo(0, HK_H / 2);
+    hockeyCtx.lineTo(HK_W, HK_H / 2);
+    hockeyCtx.stroke();
+
+    hockeyCtx.beginPath();
+    hockeyCtx.arc(HK_W / 2, HK_H / 2, 46, 0, Math.PI * 2);
+    hockeyCtx.stroke();
+
+    // Rink walls (excluding goal mouths)
+    hockeyCtx.strokeStyle = '#ffd700';
+    hockeyCtx.lineWidth = 6;
+    hockeyCtx.beginPath();
+    hockeyCtx.moveTo(3, 3); hockeyCtx.lineTo(HK_GOAL_LEFT, 3);
+    hockeyCtx.moveTo(HK_GOAL_RIGHT, 3); hockeyCtx.lineTo(HK_W - 3, 3);
+    hockeyCtx.moveTo(3, HK_H - 3); hockeyCtx.lineTo(HK_GOAL_LEFT, HK_H - 3);
+    hockeyCtx.moveTo(HK_GOAL_RIGHT, HK_H - 3); hockeyCtx.lineTo(HK_W - 3, HK_H - 3);
+    hockeyCtx.moveTo(3, 3); hockeyCtx.lineTo(3, HK_H - 3);
+    hockeyCtx.moveTo(HK_W - 3, 3); hockeyCtx.lineTo(HK_W - 3, HK_H - 3);
+    hockeyCtx.stroke();
+
+    // Glowing Goal Creases (Top = 2P Goal, Bottom = 1P Goal)
+    hockeyCtx.strokeStyle = '#74b9ff';
+    hockeyCtx.lineWidth = 3;
+    hockeyCtx.beginPath();
+    hockeyCtx.arc(HK_W / 2, 0, HK_GOAL_W / 2, 0, Math.PI);
+    hockeyCtx.stroke();
+
+    hockeyCtx.strokeStyle = '#ff7675';
+    hockeyCtx.beginPath();
+    hockeyCtx.arc(HK_W / 2, HK_H, HK_GOAL_W / 2, Math.PI, Math.PI * 2);
+    hockeyCtx.stroke();
+
+    // 2. Puck trail
+    hkPuck.trail.forEach((pt, idx) => {
+      const a = ((idx + 1) / hkPuck.trail.length) * (pt.fire ? 0.65 : 0.3);
+      hockeyCtx.fillStyle = pt.fire ? `rgba(255, 165, 2, ${a.toFixed(2)})` : `rgba(180, 235, 255, ${a.toFixed(2)})`;
+      hockeyCtx.beginPath();
+      hockeyCtx.arc(pt.x, pt.y, HK_PUCK_R * ((idx + 2) / (hkPuck.trail.length + 2)), 0, Math.PI * 2);
+      hockeyCtx.fill();
+    });
+
+    // 3. Draw Snowball Puck
+    hockeyCtx.save();
+    hockeyCtx.fillStyle = hkPuck.fire ? '#ffeaa7' : '#ffffff';
+    hockeyCtx.beginPath();
+    hockeyCtx.arc(hkPuck.x, hkPuck.y, HK_PUCK_R, 0, Math.PI * 2);
+    hockeyCtx.fill();
+    hockeyCtx.lineWidth = 2.5;
+    hockeyCtx.strokeStyle = hkPuck.fire ? '#ff6348' : '#74b9ff';
+    hockeyCtx.stroke();
+    hockeyCtx.font = '16px sans-serif';
+    hockeyCtx.textAlign = 'center';
+    hockeyCtx.textBaseline = 'middle';
+    hockeyCtx.fillText(hkPuck.fire ? '🔥' : '❄️', hkPuck.x, hkPuck.y + 1);
+    hockeyCtx.restore();
+
+    // 4. Draw Paddles (P1 Red Santa bottom, P2 Blue Reindeer top)
+    [
+      { p: hkP1, fill: '#d63031', ring: '#ffd700', icon: '🎅' },
+      { p: hkP2, fill: '#0984e3', ring: '#74b9ff', icon: '🦌' }
+    ].forEach(item => {
+      hockeyCtx.save();
+      hockeyCtx.fillStyle = item.fill;
+      hockeyCtx.beginPath();
+      hockeyCtx.arc(item.p.x, item.p.y, HK_PADDLE_R, 0, Math.PI * 2);
+      hockeyCtx.fill();
+      hockeyCtx.lineWidth = 3.5;
+      hockeyCtx.strokeStyle = item.ring;
+      hockeyCtx.stroke();
+
+      hockeyCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+      hockeyCtx.lineWidth = 2;
+      hockeyCtx.beginPath();
+      hockeyCtx.arc(item.p.x, item.p.y, HK_PADDLE_R * 0.62, 0, Math.PI * 2);
+      hockeyCtx.stroke();
+
+      hockeyCtx.font = '21px sans-serif';
+      hockeyCtx.textAlign = 'center';
+      hockeyCtx.textBaseline = 'middle';
+      hockeyCtx.fillText(item.icon, item.p.x, item.p.y + 1);
+      hockeyCtx.restore();
+    });
+
+    // 5. Particles
+    hkParticles.forEach(pt => {
+      hockeyCtx.fillStyle = pt.color;
+      hockeyCtx.globalAlpha = Math.max(0, pt.life / 34);
+      hockeyCtx.beginPath();
+      hockeyCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      hockeyCtx.fill();
+    });
+    hockeyCtx.globalAlpha = 1;
+
+    hockeyCtx.restore();
+  }
+
+  function hockeyLoop() {
+    if (!hockeyRunning) return;
+    stepHockeySimulation();
+    renderHockeyGame();
+    hockeyAnimId = requestAnimationFrame(hockeyLoop);
+  }
+
+  // Multi-touch simultaneous 2P controls on Hockey Canvas!
+  function mapHockeyCoords(clientX, clientY) {
+    const rect = hockeyCanvas && hockeyCanvas.getBoundingClientRect
+      ? hockeyCanvas.getBoundingClientRect()
+      : { left: 0, top: 0, width: HK_W, height: HK_H };
+    return {
+      x: ((clientX - rect.left) / (rect.width || HK_W)) * HK_W,
+      y: ((clientY - rect.top) / (rect.height || HK_H)) * HK_H
+    };
+  }
+
+  if (hockeyCanvas) {
+    hockeyCanvas.addEventListener('touchstart', e => {
+      if (!hockeyRunning) return;
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        const pt = mapHockeyCoords(t.clientX, t.clientY);
+        if (pt.y >= HK_H / 2) {
+          hkP1.touchId = t.identifier;
+          hkP1.tx = pt.x;
+          hkP1.ty = pt.y;
+        } else if (hockeyMode === '2p') {
+          hkP2.touchId = t.identifier;
+          hkP2.tx = pt.x;
+          hkP2.ty = pt.y;
+        }
+      }
+    }, { passive: false });
+
+    hockeyCanvas.addEventListener('touchmove', e => {
+      if (!hockeyRunning) return;
+      e.preventDefault();
+      for (let i = 0; i < e.touches.length; i++) {
+        const t = e.touches[i];
+        const pt = mapHockeyCoords(t.clientX, t.clientY);
+        if (t.identifier === hkP1.touchId) {
+          hkP1.tx = pt.x;
+          hkP1.ty = pt.y;
+        } else if (hockeyMode === '2p' && t.identifier === hkP2.touchId) {
+          hkP2.tx = pt.x;
+          hkP2.ty = pt.y;
+        }
+      }
+    }, { passive: false });
+
+    const endHockeyTouch = e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const id = e.changedTouches[i].identifier;
+        if (id === hkP1.touchId) hkP1.touchId = null;
+        if (id === hkP2.touchId) hkP2.touchId = null;
+      }
+    };
+    hockeyCanvas.addEventListener('touchend', endHockeyTouch);
+    hockeyCanvas.addEventListener('touchcancel', endHockeyTouch);
+
+    // Mouse support for desktop testing/play (controls P1)
+    let hkMouseDown = false;
+    hockeyCanvas.addEventListener('mousedown', e => {
+      if (!hockeyRunning) return;
+      hkMouseDown = true;
+      const pt = mapHockeyCoords(e.clientX, e.clientY);
+      if (pt.y >= HK_H / 2 || hockeyMode !== '2p') {
+        hkP1.tx = pt.x; hkP1.ty = pt.y;
+      } else {
+        hkP2.tx = pt.x; hkP2.ty = pt.y;
+      }
+    });
+    window.addEventListener('mousemove', e => {
+      if (!hockeyRunning || !hkMouseDown) return;
+      const pt = mapHockeyCoords(e.clientX, e.clientY);
+      if (pt.y >= HK_H / 2 || hockeyMode !== '2p') {
+        hkP1.tx = pt.x; hkP1.ty = pt.y;
+      } else {
+        hkP2.tx = pt.x; hkP2.ty = pt.y;
+      }
+    });
+    window.addEventListener('mouseup', () => { hkMouseDown = false; });
+    window.addEventListener('keydown', e => { hkKeys[e.key] = true; });
+    window.addEventListener('keyup', e => { hkKeys[e.key] = false; });
+  }
+
+  function startHockeyGame() {
+    window.startHockeyGame = startHockeyGame;
+    initAudio();
+    stopHockeyGame();
+    resizeHockeyCanvas();
+
+    hockeyScoreP1 = 0;
+    hockeyScoreP2 = 0;
+    hkParticles = [];
+    hockeyShakeFrames = 0;
+    hkP1.touchId = null;
+    hkP2.touchId = null;
+
+    const s1 = document.getElementById('hockey-score-p1');
+    const s2 = document.getElementById('hockey-score-p2');
+    if (s1) s1.textContent = '0';
+    if (s2) s2.textContent = '0';
+
+    resetHockeyRound(Math.random() < 0.5);
+    document.getElementById('hockey-start-overlay').classList.add('hidden');
+    document.getElementById('hockey-result-overlay').classList.add('hidden');
+
+    hockeyRunning = true;
+    playSoundWhistle();
+    hockeyAnimId = requestAnimationFrame(hockeyLoop);
+  }
+
+  function stopHockeyGame() {
+    window.stopHockeyGame = stopHockeyGame;
+    hockeyRunning = false;
+    if (hockeyAnimId) cancelAnimationFrame(hockeyAnimId);
+  }
+
+  function endHockeyGame() {
+    stopHockeyGame();
+    unlockSantaLetter();
+    updateNicknameUI();
+
+    const p1Win = hockeyScoreP1 >= hockeyScoreP2;
+    const p1Msg = document.getElementById('hockey-res-p1-msg');
+    const p2Msg = document.getElementById('hockey-res-p2-msg');
+    const p1Sc = document.getElementById('hockey-res-p1-score');
+    const p2Sc = document.getElementById('hockey-res-p2-score');
+    const sumEl = document.getElementById('hockey-res-summary');
+
+    if (p1Msg) {
+      p1Msg.textContent = p1Win ? '🏆 WIN!! しょうり！ 🎉' : '💦 LOSE... もういっかい！';
+      p1Msg.style.color = p1Win ? '#ffd700' : '#dfe6e9';
+    }
+    if (p2Msg) {
+      p2Msg.textContent = !p1Win ? '🏆 WIN!! しょうり！ 🎉' : '💦 LOSE... もういっかい！';
+      p2Msg.style.color = !p1Win ? '#ffd700' : '#dfe6e9';
+    }
+    if (p1Sc) p1Sc.textContent = hockeyScoreP1;
+    if (p2Sc) p2Sc.textContent = hockeyScoreP2;
+    if (sumEl) sumEl.textContent = `🎅 1P  ${hockeyScoreP1}  -  ${hockeyScoreP2}  2P 🦌`;
+
+    document.getElementById('hockey-result-overlay').classList.remove('hidden');
+    launchConfetti();
+    playFanfare();
   }
 
   // Initialize Letter Lock State

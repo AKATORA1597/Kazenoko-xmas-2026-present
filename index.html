@@ -6978,6 +6978,7 @@
   const HK_GOAL_RIGHT = HK_GOAL_LEFT + HK_GOAL_W;
   const HK_PADDLE_R = 26;
   const HK_PUCK_R = 14;
+  const HK_CORNER = 48; // 四隅の斜めコーナーバンパー（球の挟まり・スタック完全防止）
 
   let hockeyRunning = false;
   let hockeyMode = '2p'; // '2p' | 'cpu_easy' | 'cpu_hard'
@@ -6987,6 +6988,8 @@
   let hockeyAnimId = null;
   let hockeyPauseFrames = 0;
   let hockeyShakeFrames = 0;
+  let hkStuckFrames = 0;
+  let hkCpuRetreatFrames = 0;
 
   let hkP1 = { x: HK_W / 2, y: HK_H - 72, tx: HK_W / 2, ty: HK_H - 72, vx: 0, vy: 0, touchId: null };
   let hkP2 = { x: HK_W / 2, y: 72, tx: HK_W / 2, ty: 72, vx: 0, vy: 0, touchId: null };
@@ -7057,7 +7060,46 @@
     hkPuck.vy = 0;
     hkPuck.fire = false;
     hkPuck.trail = [];
+    hkStuckFrames = 0;
+    hkCpuRetreatFrames = 0;
     hockeyPauseFrames = 36;
+  }
+
+  // 四隅の斜め45度コーナーバンパーとの衝突処理（球もパドルも角に挟まらない！）
+  function resolveHockeyCornerBounce(obj, radius, isPuck) {
+    const invSqrt2 = Math.SQRT1_2;
+    const corners = [
+      // Top-Left: x + y >= HK_CORNER
+      { d: (obj.x + obj.y - HK_CORNER) * invSqrt2, nx: invSqrt2, ny: invSqrt2 },
+      // Top-Right: (HK_W - x) + y >= HK_CORNER
+      { d: ((HK_W - obj.x) + obj.y - HK_CORNER) * invSqrt2, nx: -invSqrt2, ny: invSqrt2 },
+      // Bottom-Left: x + (HK_H - y) >= HK_CORNER
+      { d: (obj.x + (HK_H - obj.y) - HK_CORNER) * invSqrt2, nx: invSqrt2, ny: -invSqrt2 },
+      // Bottom-Right: (HK_W - x) + (HK_H - y) >= HK_CORNER
+      { d: ((HK_W - obj.x) + (HK_H - obj.y) - HK_CORNER) * invSqrt2, nx: -invSqrt2, ny: -invSqrt2 }
+    ];
+    for (let i = 0; i < corners.length; i++) {
+      const c = corners[i];
+      if (c.d < radius) {
+        const push = (radius - c.d) + 0.6;
+        obj.x += c.nx * push;
+        obj.y += c.ny * push;
+        if (isPuck) {
+          const vn = obj.vx * c.nx + obj.vy * c.ny;
+          if (vn < 0) {
+            obj.vx -= 1.92 * vn * c.nx;
+            obj.vy -= 1.92 * vn * c.ny;
+          }
+          // 角で勢いが死なないよう内側方向へ最低限の反発を保証
+          const afterVn = obj.vx * c.nx + obj.vy * c.ny;
+          if (afterVn < 2.2) {
+            obj.vx += c.nx * (2.2 - afterVn);
+            obj.vy += c.ny * (2.2 - afterVn);
+          }
+          playSoundHockeyWall();
+        }
+      }
+    }
   }
 
   function spawnHockeyBurst(x, y, color, count = 14) {
@@ -7123,22 +7165,43 @@
 
   function updateHockeyCPU() {
     const isHard = hockeyMode === 'cpu_hard';
-    const maxSpd = isHard ? 6.6 : 4.2;
+    const maxSpd = isHard ? 6.6 : 4.4;
     let targetX = HK_W / 2;
-    let targetY = 66;
+    let targetY = 72;
 
-    if (hkPuck.y < HK_H * 0.54) {
-      // Attack puck in top half!
-      targetX = hkPuck.x;
-      targetY = Math.min(HK_H / 2 - HK_PADDLE_R - 4, hkPuck.y - 8);
-      if (hkPuck.y < hkP2.y) {
-        // Avoid own-goal: pull back toward center behind puck
-        targetY = Math.max(HK_PADDLE_R + 8, hkPuck.y - 26);
+    if (hkCpuRetreatFrames > 0) {
+      // 角でパックを挟み込んだ直後は一度中央寄りへ引いて空間を空ける！
+      hkCpuRetreatFrames--;
+      targetX = HK_W / 2;
+      targetY = 92;
+    } else if (hkPuck.y < HK_H * 0.54) {
+      const nearSideWall = (hkPuck.x < 68 || hkPuck.x > HK_W - 68);
+      const nearTopCorner = nearSideWall && hkPuck.y < 92;
+      const puckSpd = Math.hypot(hkPuck.vx, hkPuck.vy);
+      const distToPuck = Math.hypot(hkPuck.x - hkP2.x, hkPuck.y - hkP2.y);
+
+      if (nearTopCorner && puckSpd < 1.8 && distToPuck < HK_PADDLE_R + HK_PUCK_R + 18) {
+        // 角で押し合いになりそうなときは即座に内側へ引いて角度を作り直す
+        hkCpuRetreatFrames = 22;
+        targetX = HK_W / 2;
+        targetY = 96;
+      } else if (nearTopCorner) {
+        // 角にある球は壁際へ押し込まず、中央側へ回り込んで下方向へ弾き出す
+        targetX = hkPuck.x < HK_W / 2 ? hkPuck.x + 18 : hkPuck.x - 18;
+        targetY = Math.max(HK_PADDLE_R + 16, hkPuck.y - 10);
+      } else if (hkPuck.y < hkP2.y - 4) {
+        // 球が自分より上にあるときは、中央側から後ろへ回り込む（自滅ゴール防止）
+        targetX = hkPuck.x < HK_W / 2 ? Math.min(HK_W - 50, hkPuck.x + 36) : Math.max(50, hkPuck.x - 36);
+        targetY = Math.max(HK_PADDLE_R + 14, hkPuck.y - 24);
+      } else {
+        // 通常攻撃：球の少し上から下へ打ち返す！
+        targetX = hkPuck.x;
+        targetY = Math.min(HK_H / 2 - HK_PADDLE_R - 4, hkPuck.y - 6);
       }
     } else {
       // Defend goal mouth smoothly
       targetX = HK_W / 2 + (hkPuck.x - HK_W / 2) * (isHard ? 0.55 : 0.35);
-      targetY = isHard ? 74 : 58;
+      targetY = isHard ? 74 : 62;
     }
 
     const dx = targetX - hkP2.x;
@@ -7165,7 +7228,7 @@
       updateHockeyCPU();
     }
 
-    // Clamp paddle targets to respective halves
+    // Clamp paddle targets to respective halves & keep out of corners
     hkP1.tx = Math.max(HK_PADDLE_R + 4, Math.min(HK_W - HK_PADDLE_R - 4, hkP1.tx));
     hkP1.ty = Math.max(HK_H / 2 + HK_PADDLE_R + 2, Math.min(HK_H - HK_PADDLE_R - 4, hkP1.ty));
 
@@ -7176,12 +7239,14 @@
     const prev1X = hkP1.x, prev1Y = hkP1.y;
     hkP1.x += (hkP1.tx - hkP1.x) * 0.55;
     hkP1.y += (hkP1.ty - hkP1.y) * 0.55;
+    resolveHockeyCornerBounce(hkP1, HK_PADDLE_R, false);
     hkP1.vx = hkP1.x - prev1X;
     hkP1.vy = hkP1.y - prev1Y;
 
     const prev2X = hkP2.x, prev2Y = hkP2.y;
     hkP2.x += (hkP2.tx - hkP2.x) * 0.55;
     hkP2.y += (hkP2.ty - hkP2.y) * 0.55;
+    resolveHockeyCornerBounce(hkP2, HK_PADDLE_R, false);
     hkP2.vx = hkP2.x - prev2X;
     hkP2.vy = hkP2.y - prev2Y;
 
@@ -7251,8 +7316,34 @@
         }
       }
 
+      // 4隅の斜めコーナーバンパー反射（スタック完全防止）
+      resolveHockeyCornerBounce(hkPuck, HK_PUCK_R, true);
+
       resolvePaddlePuckCollision(hkP1, true);
       resolvePaddlePuckCollision(hkP2, false);
+
+      // パドル衝突直後に角・壁へめり込まないよう再ガード
+      resolveHockeyCornerBounce(hkPuck, HK_PUCK_R, true);
+    }
+
+    // アンチスタック監視：壁際や四隅で低速停滞したら自動で中央方向へ弾き出す！
+    const curPuckSpd = Math.hypot(hkPuck.vx, hkPuck.vy);
+    const nearEdge = (hkPuck.x < 56 || hkPuck.x > HK_W - 56 || hkPuck.y < 64 || hkPuck.y > HK_H - 64);
+    if (nearEdge && curPuckSpd < 1.35) {
+      hkStuckFrames++;
+      if (hkStuckFrames >= 32) {
+        const toCX = HK_W / 2 - hkPuck.x;
+        const toCY = HK_H / 2 - hkPuck.y;
+        const distC = Math.hypot(toCX, toCY) || 1;
+        hkPuck.vx = (toCX / distC) * 5.6 + (Math.random() - 0.5) * 1.4;
+        hkPuck.vy = (toCY / distC) * 5.6 + (Math.random() - 0.5) * 1.4;
+        hkStuckFrames = 0;
+        hkCpuRetreatFrames = 16;
+        spawnHockeyBurst(hkPuck.x, hkPuck.y, '#74b9ff', 10);
+        playSoundHockeyWall();
+      }
+    } else {
+      hkStuckFrames = 0;
     }
 
     // Record puck trail
@@ -7310,16 +7401,36 @@
     hockeyCtx.arc(HK_W / 2, HK_H / 2, 46, 0, Math.PI * 2);
     hockeyCtx.stroke();
 
-    // Rink walls (excluding goal mouths)
+    // Rink walls (with 4 beveled corner bumpers!)
+    hockeyCtx.fillStyle = '#071524';
+    [
+      [[0, 0], [HK_CORNER, 0], [0, HK_CORNER]],
+      [[HK_W, 0], [HK_W - HK_CORNER, 0], [HK_W, HK_CORNER]],
+      [[0, HK_H], [HK_CORNER, HK_H], [0, HK_H - HK_CORNER]],
+      [[HK_W, HK_H], [HK_W - HK_CORNER, HK_H], [HK_W, HK_H - HK_CORNER]]
+    ].forEach(tri => {
+      hockeyCtx.beginPath();
+      hockeyCtx.moveTo(tri[0][0], tri[0][1]);
+      hockeyCtx.lineTo(tri[1][0], tri[1][1]);
+      hockeyCtx.lineTo(tri[2][0], tri[2][1]);
+      hockeyCtx.closePath();
+      hockeyCtx.fill();
+    });
+
     hockeyCtx.strokeStyle = '#ffd700';
     hockeyCtx.lineWidth = 6;
     hockeyCtx.beginPath();
-    hockeyCtx.moveTo(3, 3); hockeyCtx.lineTo(HK_GOAL_LEFT, 3);
-    hockeyCtx.moveTo(HK_GOAL_RIGHT, 3); hockeyCtx.lineTo(HK_W - 3, 3);
-    hockeyCtx.moveTo(3, HK_H - 3); hockeyCtx.lineTo(HK_GOAL_LEFT, HK_H - 3);
-    hockeyCtx.moveTo(HK_GOAL_RIGHT, HK_H - 3); hockeyCtx.lineTo(HK_W - 3, HK_H - 3);
-    hockeyCtx.moveTo(3, 3); hockeyCtx.lineTo(3, HK_H - 3);
-    hockeyCtx.moveTo(HK_W - 3, 3); hockeyCtx.lineTo(HK_W - 3, HK_H - 3);
+    hockeyCtx.moveTo(HK_CORNER, 3); hockeyCtx.lineTo(HK_GOAL_LEFT, 3);
+    hockeyCtx.moveTo(HK_GOAL_RIGHT, 3); hockeyCtx.lineTo(HK_W - HK_CORNER, 3);
+    hockeyCtx.moveTo(HK_CORNER, HK_H - 3); hockeyCtx.lineTo(HK_GOAL_LEFT, HK_H - 3);
+    hockeyCtx.moveTo(HK_GOAL_RIGHT, HK_H - 3); hockeyCtx.lineTo(HK_W - HK_CORNER, HK_H - 3);
+    hockeyCtx.moveTo(3, HK_CORNER); hockeyCtx.lineTo(3, HK_H - HK_CORNER);
+    hockeyCtx.moveTo(HK_W - 3, HK_CORNER); hockeyCtx.lineTo(HK_W - 3, HK_H - HK_CORNER);
+    // 4 Corner bumper rails
+    hockeyCtx.moveTo(3, HK_CORNER); hockeyCtx.lineTo(HK_CORNER, 3);
+    hockeyCtx.moveTo(HK_W - HK_CORNER, 3); hockeyCtx.lineTo(HK_W - 3, HK_CORNER);
+    hockeyCtx.moveTo(3, HK_H - HK_CORNER); hockeyCtx.lineTo(HK_CORNER, HK_H - 3);
+    hockeyCtx.moveTo(HK_W - HK_CORNER, HK_H - 3); hockeyCtx.lineTo(HK_W - 3, HK_H - HK_CORNER);
     hockeyCtx.stroke();
 
     // Glowing Goal Creases (Top = 2P Goal, Bottom = 1P Goal)

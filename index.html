@@ -1723,6 +1723,144 @@
       opacity: 0;
       transform: translate(-50%, -50%) scale(0.75);
     }
+
+    /* --- TREE WORKSHOP MENU CARD & SCREEN --- */
+    .tree-menu-card {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      text-align: left;
+      background: linear-gradient(115deg, #1b4332 0%, #2d6a4f 52%, #b7791f 100%) !important;
+      border: 2px solid #ffd700 !important;
+      border-radius: 18px;
+      box-shadow: 0 5px 16px rgba(27, 67, 50, 0.45);
+      cursor: pointer;
+      transition: transform 0.14s;
+    }
+    .tree-menu-card:active {
+      transform: scale(0.96);
+    }
+    #tree-screen {
+      padding: 46px 12px 12px;
+      justify-content: flex-start;
+      background: linear-gradient(180deg, #143627 0%, #0d2218 65%, #1a0d12 100%);
+      transition: background 0.6s ease;
+    }
+    #tree-screen.lit-up {
+      background: radial-gradient(circle at 50% 35%, #192a56 0%, #091326 65%, #040710 100%);
+    }
+    .tree-title-plate {
+      display: inline-block;
+      background: rgba(255, 215, 0, 0.16);
+      border: 1.5px solid #ffd700;
+      border-radius: 18px;
+      padding: 3px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fffbe0;
+      margin-bottom: 6px;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.35);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    #tree-screen.lit-up .tree-title-plate {
+      background: linear-gradient(90deg, rgba(184,134,11,0.75), rgba(255,215,0,0.65), rgba(184,134,11,0.75));
+      color: #fff;
+      box-shadow: 0 0 22px rgba(255, 215, 0, 0.85);
+      transform: scale(1.04);
+    }
+    .tree-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      flex: 1;
+      min-height: 260px;
+      max-height: 390px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2.5px solid #ffd700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      background: #0d1f2d;
+      margin-bottom: 8px;
+      touch-action: manipulation;
+    }
+    #tree-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+    .tree-palette {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 8px;
+    }
+    .tree-orn-btn {
+      background: rgba(255, 255, 255, 0.13);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-radius: 13px;
+      padding: 6px 2px;
+      font-size: 21px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    }
+    .tree-orn-btn.active {
+      background: rgba(255, 215, 0, 0.34);
+      border-color: #ffd700;
+      transform: scale(1.08);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.65);
+    }
+    .tree-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 7px;
+    }
+    .tree-mini-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 12px;
+      padding: 7px 4px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tree-mini-btn:active { transform: scale(0.95); }
+    .tree-light-btn {
+      width: 100%;
+      max-width: 360px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      border: 2px solid #fff3a1;
+      background: linear-gradient(90deg, #f39c12, #ffd700, #f39c12);
+      background-size: 200% auto;
+      color: #4a1500;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 215, 0, 0.55);
+      animation: goldShimmer 2.5s linear infinite;
+    }
+    .tree-light-btn.lit {
+      background: linear-gradient(90deg, #34495e, #2c3e50);
+      color: #ffeaa7;
+      border-color: #74b9ff;
+      animation: none;
+    }
   </style>
 </head>
 <body>
@@ -1859,11 +1997,22 @@
       <div class="hockey-menu-card" onclick="openGame('hockey')">
         <div style="font-size: 34px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">🏒❄️</div>
         <div style="flex: 1;">
-          <div class="vs-badge-pill">📱⚔️ スマホ1台で2人対戦！</div>
+          <div class="vs-badge-pill">📱⚔️ スマホ1台で2人対戦！アイテムあり</div>
           <div style="font-size: 14.5px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">雪玉スマッシュ！（エアホッケー）</div>
           <div style="font-size: 10px; color: #dfe6e9; font-weight: 700;">むかいあって対決！1人CPUモードもあるよ</div>
         </div>
         <div style="font-size: 19px; color: #74b9ff; font-weight: 900;">▶</div>
+      </div>
+
+      <!-- Game 8: My Christmas Tree Decorating Workshop -->
+      <div class="tree-menu-card" onclick="openGame('tree')">
+        <div style="font-size: 34px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">🎄💡</div>
+        <div style="flex: 1;">
+          <div class="vs-badge-pill" style="background:#ffeaa7; color:#1b4332;">✨ かざって点灯式！</div>
+          <div style="font-size: 14.5px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">マイ・クリスマスツリー工房</div>
+          <div style="font-size: 10px; color: #e2f8ee; font-weight: 700;">好きな飾りをペタペタ！点灯スイッチでキラキラ✨</div>
+        </div>
+        <div style="font-size: 19px; color: #ffd700; font-weight: 900;">▶</div>
       </div>
 
       <!-- Secret Game 8: Akatora Splash (Hidden until secret nickname entered) -->
@@ -2354,11 +2503,19 @@
         </div>
       </div>
 
-      <div style="width: 100%; max-width: 260px; margin-bottom: 16px;">
+      <div style="width: 100%; max-width: 260px; margin-bottom: 10px;">
         <div style="font-size: 11.5px; color: #ffd700; margin-bottom: 5px; font-weight: 800;">🏆 何点先取で勝ち？</div>
         <div class="diff-tabs">
           <button class="diff-tab active" data-hockeygoal="5" onclick="setHockeyTargetScore(5)">5点先取</button>
           <button class="diff-tab" data-hockeygoal="7" onclick="setHockeyTargetScore(7)">7点先取</button>
+        </div>
+      </div>
+
+      <div style="width: 100%; max-width: 280px; margin-bottom: 14px;">
+        <div style="font-size: 11.5px; color: #ffd700; margin-bottom: 5px; font-weight: 800;">🎁 お祭りアイテム</div>
+        <div class="diff-tabs">
+          <button class="diff-tab active" data-hockeyitems="on" onclick="setHockeyItems(true)">🎁 あり（お祭り！）</button>
+          <button class="diff-tab" data-hockeyitems="off" onclick="setHockeyItems(false)">⚪ なし（ふつう）</button>
         </div>
       </div>
 
@@ -2389,6 +2546,36 @@
         <div style="font-size: 14px; font-weight: 900;">スコア: <span id="hockey-res-p1-score">0</span></div>
       </div>
     </div>
+  </div>
+
+  <!-- ================= SCREEN 9: MY CHRISTMAS TREE DECORATING WORKSHOP ================= -->
+  <div id="tree-screen" class="view-screen hidden">
+    <div id="tree-title-plate" class="tree-title-plate">🎄 おともだち の クリスマスツリー ✨</div>
+
+    <div class="tree-canvas-wrap">
+      <canvas id="tree-canvas"></canvas>
+    </div>
+
+    <div id="tree-palette" class="tree-palette">
+      <button class="tree-orn-btn active" data-orn="⭐" onclick="selectTreeOrnament('⭐')" title="てっぺんの星">⭐</button>
+      <button class="tree-orn-btn" data-orn="🔴" onclick="selectTreeOrnament('🔴')" title="赤ボール">🔴</button>
+      <button class="tree-orn-btn" data-orn="🟡" onclick="selectTreeOrnament('🟡')" title="金ボール">🟡</button>
+      <button class="tree-orn-btn" data-orn="🔵" onclick="selectTreeOrnament('🔵')" title="青ボール">🔵</button>
+      <button class="tree-orn-btn" data-orn="🎀" onclick="selectTreeOrnament('🎀')" title="リボン">🎀</button>
+      <button class="tree-orn-btn" data-orn="🔔" onclick="selectTreeOrnament('🔔')" title="ベル">🔔</button>
+      <button class="tree-orn-btn" data-orn="🍬" onclick="selectTreeOrnament('🍬')" title="キャンディ">🍬</button>
+      <button class="tree-orn-btn" data-orn="⛄" onclick="selectTreeOrnament('⛄')" title="ゆきだるま">⛄</button>
+      <button class="tree-orn-btn" data-orn="🎁" onclick="selectTreeOrnament('🎁')" title="プレゼント">🎁</button>
+      <button class="tree-orn-btn" data-orn="🎅" onclick="selectTreeOrnament('🎅')" title="あかとらサンタ">🎅</button>
+    </div>
+
+    <div class="tree-actions-row">
+      <button class="tree-mini-btn" onclick="autoDecorateTree()">✨ おまかせ飾り</button>
+      <button class="tree-mini-btn" onclick="undoTreeOrnament()">↩️ 1つもどす</button>
+      <button class="tree-mini-btn" onclick="clearTreeOrnaments()">🗑️ ぜんぶ消す</button>
+    </div>
+
+    <button id="tree-light-btn" class="tree-light-btn" onclick="toggleTreeLightUp()">💡 点灯スイッチ！（ライトアップ✨）</button>
   </div>
 
   <!-- Snow Digging / Night Sleigh Surprise Toast -->
@@ -2454,6 +2641,7 @@
     memory: 'fuyu-no-bell-no-yo.mp3',
     splat: 'MusMus-BGM-121.mp3',
     hockey: 'bakuretsu-tonakai-race.mp3',
+    tree: 'fuyu-no-bell-no-yo.mp3',
     rhythm: null // リズムゲームはベルの演奏音を楽しむためBGMなし
   };
 
@@ -2809,7 +2997,8 @@
       { id: 'chimney-player-label', text: `${userNickname} の スコア` },
       { id: 'rhythm-player-label', text: `${userNickname} の スコア` },
       { id: 'edu-player-label', text: `${userNickname} の おてつだい結果` },
-      { id: 'splat-player-label', text: `${userNickname} の バトル結果` }
+      { id: 'splat-player-label', text: `${userNickname} の バトル結果` },
+      { id: 'tree-title-plate', text: `🎄 ${userNickname} の クリスマスツリー ✨` }
     ];
     labels.forEach(item => {
       const el = document.getElementById(item.id);
@@ -3008,6 +3197,11 @@
       resizeHockeyCanvas();
       activeScreen = 'hockey';
       switchBGM('hockey');
+    } else if (gameName === 'tree') {
+      document.getElementById('tree-screen').classList.remove('hidden');
+      initTreeWorkshop();
+      activeScreen = 'tree';
+      switchBGM('tree');
     }
   }
   window.openGame = openGame;
@@ -3021,6 +3215,7 @@
     stopEduGame();
     stopSplatGame();
     stopHockeyGame();
+    stopTreeWorkshop();
     document.querySelectorAll('.view-screen').forEach(s => s.classList.add('hidden'));
     document.getElementById('menu-screen').classList.remove('hidden');
     const snowDock = document.getElementById('menu-snow-dock');
@@ -7035,6 +7230,7 @@
   let hockeyRunning = false;
   let hockeyMode = '2p'; // '2p' | 'cpu_easy' | 'cpu_hard'
   let hockeyTargetScore = 5;
+  let hockeyItemsEnabled = true;
   let hockeyScoreP1 = 0; // Bottom (Red Santa)
   let hockeyScoreP2 = 0; // Top (Blue Reindeer)
   let hockeyAnimId = null;
@@ -7042,12 +7238,22 @@
   let hockeyShakeFrames = 0;
   let hkStuckFrames = 0;
   let hkCpuRetreatFrames = 0;
+  let hkItemSpawnTimer = 260;
+  let hkBarrierP1 = 0; // 1 = active shield blocking 1 goal
+  let hkBarrierP2 = 0;
+  let hkFrameCount = 0;
 
-  let hkP1 = { x: HK_W / 2, y: HK_H - 72, tx: HK_W / 2, ty: HK_H - 72, vx: 0, vy: 0, touchId: null };
-  let hkP2 = { x: HK_W / 2, y: 72, tx: HK_W / 2, ty: 72, vx: 0, vy: 0, touchId: null };
-  let hkPuck = { x: HK_W / 2, y: HK_H / 2, vx: 0, vy: 0, fire: false, trail: [] };
+  let hkP1 = { x: HK_W / 2, y: HK_H - 72, tx: HK_W / 2, ty: HK_H - 72, vx: 0, vy: 0, touchId: null, bigTimer: 0 };
+  let hkP2 = { x: HK_W / 2, y: 72, tx: HK_W / 2, ty: 72, vx: 0, vy: 0, touchId: null, bigTimer: 0 };
+  let hkPuck = { x: HK_W / 2, y: HK_H / 2, vx: 0, vy: 0, fire: false, trail: [], lastHitter: 0, stuckFrames: 0 };
+  let hkPucks = [hkPuck];
+  let hkItems = [];
   let hkParticles = [];
   const hkKeys = {};
+
+  function getPaddleRadius(p) {
+    return (p && p.bigTimer > 0) ? 40 : HK_PADDLE_R;
+  }
 
   const hockeyCanvas = document.getElementById('hockey-canvas');
   const hockeyCtx = hockeyCanvas ? hockeyCanvas.getContext('2d') : null;
@@ -7097,6 +7303,14 @@
     playTone(660, 'triangle', 0.08, 0.24);
   };
 
+  window.setHockeyItems = function(enabled) {
+    hockeyItemsEnabled = !!enabled;
+    document.querySelectorAll('[data-hockeyitems]').forEach(tab => {
+      tab.classList.toggle('active', (tab.dataset.hockeyitems === 'on') === hockeyItemsEnabled);
+    });
+    playTone(720, 'triangle', 0.08, 0.24);
+  };
+
   window.showHockeyStartOverlay = function() {
     stopHockeyGame();
     document.getElementById('hockey-result-overlay').classList.add('hidden');
@@ -7104,17 +7318,88 @@
   };
 
   function resetHockeyRound(serveToP1 = true) {
-    hkP1.x = HK_W / 2; hkP1.y = HK_H - 72; hkP1.tx = hkP1.x; hkP1.ty = hkP1.y; hkP1.vx = 0; hkP1.vy = 0;
-    hkP2.x = HK_W / 2; hkP2.y = 72;        hkP2.tx = hkP2.x; hkP2.ty = hkP2.y; hkP2.vx = 0; hkP2.vy = 0;
+    hkP1.x = HK_W / 2; hkP1.y = HK_H - 72; hkP1.tx = hkP1.x; hkP1.ty = hkP1.y; hkP1.vx = 0; hkP1.vy = 0; hkP1.bigTimer = 0;
+    hkP2.x = HK_W / 2; hkP2.y = 72;        hkP2.tx = hkP2.x; hkP2.ty = hkP2.y; hkP2.vx = 0; hkP2.vy = 0; hkP2.bigTimer = 0;
     hkPuck.x = HK_W / 2;
     hkPuck.y = serveToP1 ? HK_H * 0.56 : HK_H * 0.44;
     hkPuck.vx = (Math.random() - 0.5) * 1.6;
     hkPuck.vy = 0;
     hkPuck.fire = false;
     hkPuck.trail = [];
+    hkPuck.lastHitter = 0;
+    hkPuck.stuckFrames = 0;
+    hkPucks = [hkPuck];
+    hkItems = [];
+    hkItemSpawnTimer = 240;
+    hkBarrierP1 = 0;
+    hkBarrierP2 = 0;
     hkStuckFrames = 0;
     hkCpuRetreatFrames = 0;
     hockeyPauseFrames = 36;
+  }
+
+  function spawnHockeyItem() {
+    if (!hockeyItemsEnabled || hkItems.length >= 1) return;
+    const pool = [
+      { type: 'big', icon: '🧲', color: '#ff6b81', label: 'パドル超巨大化！' },
+      { type: 'multi', icon: '❄️', color: '#00d2d3', label: 'マルチボール分裂！' },
+      { type: 'barrier', icon: '🛡️', color: '#ffd700', label: 'ゴール鉄壁バリア！' },
+      { type: 'thunder', icon: '⚡', color: '#ff9f1a', label: 'スピードサンダー！' }
+    ];
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    hkItems.push({
+      type: picked.type,
+      icon: picked.icon,
+      color: picked.color,
+      label: picked.label,
+      x: 68 + Math.random() * (HK_W - 136),
+      y: 175 + Math.random() * (HK_H - 350),
+      r: 20,
+      life: 520
+    });
+  }
+
+  function applyHockeyItem(item, puck) {
+    const owner = puck.lastHitter || (puck.vy < 0 ? 1 : 2);
+    const ownerLabel = owner === 1 ? '🎅 1P' : '🦌 2P';
+
+    playSoundSuccess();
+    spawnHockeyBurst(item.x, item.y, item.color, 20);
+    hockeyShakeFrames = 7;
+
+    if (item.type === 'big') {
+      if (owner === 1) hkP1.bigTimer = 480;
+      else hkP2.bigTimer = 480;
+      showHockeyGoalBanner(`${ownerLabel} 🧲 巨大化！`);
+    } else if (item.type === 'multi') {
+      if (hkPucks.length < 3) {
+        const ang = Math.atan2(puck.vy || (owner === 1 ? -5 : 5), puck.vx || 2);
+        const spd = Math.max(6.2, Math.hypot(puck.vx, puck.vy));
+        hkPucks.push({
+          x: puck.x,
+          y: puck.y,
+          vx: Math.cos(ang + 0.55) * spd,
+          vy: Math.sin(ang + 0.55) * spd,
+          fire: true,
+          trail: [],
+          lastHitter: owner,
+          stuckFrames: 0
+        });
+        puck.vx = Math.cos(ang - 0.45) * spd;
+        puck.vy = Math.sin(ang - 0.45) * spd;
+      }
+      showHockeyGoalBanner('❄️ マルチボール！！');
+    } else if (item.type === 'barrier') {
+      if (owner === 1) hkBarrierP1 = 1;
+      else hkBarrierP2 = 1;
+      showHockeyGoalBanner(`${ownerLabel} 🛡️ 鉄壁バリア！`);
+    } else if (item.type === 'thunder') {
+      const dirY = owner === 1 ? -1 : 1;
+      puck.vx = (Math.random() - 0.5) * 4.5;
+      puck.vy = dirY * 13.5;
+      puck.fire = true;
+      showHockeyGoalBanner(`${ownerLabel} ⚡ サンダー！`);
+    }
   }
 
   // 四隅の斜め45度コーナーバンパーとの衝突処理（球もパドルも角に挟まらない！）
@@ -7177,40 +7462,42 @@
     setTimeout(() => el.classList.add('hidden'), 850);
   }
 
-  function resolvePaddlePuckCollision(paddle, isP1) {
-    const dx = hkPuck.x - paddle.x;
-    const dy = hkPuck.y - paddle.y;
+  function resolvePaddlePuckCollision(paddle, isP1, puck) {
+    const pR = getPaddleRadius(paddle);
+    const dx = puck.x - paddle.x;
+    const dy = puck.y - paddle.y;
     const dist = Math.hypot(dx, dy);
-    const minDist = HK_PADDLE_R + HK_PUCK_R;
+    const minDist = pR + HK_PUCK_R;
     if (dist < minDist && dist > 0.001) {
       const nx = dx / dist;
       const ny = dy / dist;
       // Push puck cleanly outside paddle
-      hkPuck.x = paddle.x + nx * (minDist + 0.5);
-      hkPuck.y = paddle.y + ny * (minDist + 0.5);
+      puck.x = paddle.x + nx * (minDist + 0.5);
+      puck.y = paddle.y + ny * (minDist + 0.5);
+      puck.lastHitter = isP1 ? 1 : 2;
 
-      const relVx = hkPuck.vx - paddle.vx;
-      const relVy = hkPuck.vy - paddle.vy;
+      const relVx = puck.vx - paddle.vx;
+      const relVy = puck.vy - paddle.vy;
       const dot = relVx * nx + relVy * ny;
 
       if (dot < 0) {
-        hkPuck.vx -= 1.85 * dot * nx;
-        hkPuck.vy -= 1.85 * dot * ny;
+        puck.vx -= 1.85 * dot * nx;
+        puck.vy -= 1.85 * dot * ny;
       }
       // Transfer paddle smash momentum!
-      hkPuck.vx += paddle.vx * 0.65 + nx * 1.8;
-      hkPuck.vy += paddle.vy * 0.65 + ny * 1.8;
+      puck.vx += paddle.vx * 0.65 + nx * 1.8;
+      puck.vy += paddle.vy * 0.65 + ny * 1.8;
 
-      const speed = Math.hypot(hkPuck.vx, hkPuck.vy);
+      const speed = Math.hypot(puck.vx, puck.vy);
       const maxSpd = 15.5;
       if (speed > maxSpd) {
-        hkPuck.vx = (hkPuck.vx / speed) * maxSpd;
-        hkPuck.vy = (hkPuck.vy / speed) * maxSpd;
+        puck.vx = (puck.vx / speed) * maxSpd;
+        puck.vy = (puck.vy / speed) * maxSpd;
       }
       const isSmash = speed >= 10.2;
-      hkPuck.fire = isSmash;
+      puck.fire = isSmash;
       playSoundHockeyHit(isSmash);
-      spawnHockeyBurst(hkPuck.x, hkPuck.y, isSmash ? '#ffd700' : (isP1 ? '#ff7675' : '#74b9ff'), isSmash ? 14 : 7);
+      spawnHockeyBurst(puck.x, puck.y, isSmash ? '#ffd700' : (isP1 ? '#ff7675' : '#74b9ff'), isSmash ? 14 : 7);
       if (isSmash) hockeyShakeFrames = 6;
     }
   }
@@ -7218,6 +7505,13 @@
   function updateHockeyCPU() {
     const isHard = hockeyMode === 'cpu_hard';
     const maxSpd = isHard ? 6.6 : 4.4;
+    const p2R = getPaddleRadius(hkP2);
+    // Pick the most threatening puck (closest to top goal!)
+    let activePuck = hkPucks[0] || hkPuck;
+    for (let i = 1; i < hkPucks.length; i++) {
+      if (hkPucks[i].y < activePuck.y) activePuck = hkPucks[i];
+    }
+
     let targetX = HK_W / 2;
     let targetY = 72;
 
@@ -7226,33 +7520,33 @@
       hkCpuRetreatFrames--;
       targetX = HK_W / 2;
       targetY = 92;
-    } else if (hkPuck.y < HK_H * 0.54) {
-      const nearSideWall = (hkPuck.x < 68 || hkPuck.x > HK_W - 68);
-      const nearTopCorner = nearSideWall && hkPuck.y < 92;
-      const puckSpd = Math.hypot(hkPuck.vx, hkPuck.vy);
-      const distToPuck = Math.hypot(hkPuck.x - hkP2.x, hkPuck.y - hkP2.y);
+    } else if (activePuck.y < HK_H * 0.54) {
+      const nearSideWall = (activePuck.x < 68 || activePuck.x > HK_W - 68);
+      const nearTopCorner = nearSideWall && activePuck.y < 92;
+      const puckSpd = Math.hypot(activePuck.vx, activePuck.vy);
+      const distToPuck = Math.hypot(activePuck.x - hkP2.x, activePuck.y - hkP2.y);
 
-      if (nearTopCorner && puckSpd < 1.8 && distToPuck < HK_PADDLE_R + HK_PUCK_R + 18) {
+      if (nearTopCorner && puckSpd < 1.8 && distToPuck < p2R + HK_PUCK_R + 18) {
         // 角で押し合いになりそうなときは即座に内側へ引いて角度を作り直す
         hkCpuRetreatFrames = 22;
         targetX = HK_W / 2;
         targetY = 96;
       } else if (nearTopCorner) {
         // 角にある球は壁際へ押し込まず、中央側へ回り込んで下方向へ弾き出す
-        targetX = hkPuck.x < HK_W / 2 ? hkPuck.x + 18 : hkPuck.x - 18;
-        targetY = Math.max(HK_PADDLE_R + 16, hkPuck.y - 10);
-      } else if (hkPuck.y < hkP2.y - 4) {
+        targetX = activePuck.x < HK_W / 2 ? activePuck.x + 18 : activePuck.x - 18;
+        targetY = Math.max(p2R + 16, activePuck.y - 10);
+      } else if (activePuck.y < hkP2.y - 4) {
         // 球が自分より上にあるときは、中央側から後ろへ回り込む（自滅ゴール防止）
-        targetX = hkPuck.x < HK_W / 2 ? Math.min(HK_W - 50, hkPuck.x + 36) : Math.max(50, hkPuck.x - 36);
-        targetY = Math.max(HK_PADDLE_R + 14, hkPuck.y - 24);
+        targetX = activePuck.x < HK_W / 2 ? Math.min(HK_W - 50, activePuck.x + 36) : Math.max(50, activePuck.x - 36);
+        targetY = Math.max(p2R + 14, activePuck.y - 24);
       } else {
         // 通常攻撃：球の少し上から下へ打ち返す！
-        targetX = hkPuck.x;
-        targetY = Math.min(HK_H / 2 - HK_PADDLE_R - 4, hkPuck.y - 6);
+        targetX = activePuck.x;
+        targetY = Math.min(HK_H / 2 - p2R - 4, activePuck.y - 6);
       }
     } else {
       // Defend goal mouth smoothly
-      targetX = HK_W / 2 + (hkPuck.x - HK_W / 2) * (isHard ? 0.55 : 0.35);
+      targetX = HK_W / 2 + (activePuck.x - HK_W / 2) * (isHard ? 0.55 : 0.35);
       targetY = isHard ? 74 : 62;
     }
 
@@ -7267,7 +7561,10 @@
   }
 
   function stepHockeySimulation() {
+    hkFrameCount++;
     if (hockeyShakeFrames > 0) hockeyShakeFrames--;
+    if (hkP1.bigTimer > 0) hkP1.bigTimer--;
+    if (hkP2.bigTimer > 0) hkP2.bigTimer--;
 
     // Keyboard fallback for PC 2P (WASD)
     if (hockeyMode === '2p') {
@@ -7280,25 +7577,28 @@
       updateHockeyCPU();
     }
 
-    // Clamp paddle targets to respective halves & keep out of corners
-    hkP1.tx = Math.max(HK_PADDLE_R + 4, Math.min(HK_W - HK_PADDLE_R - 4, hkP1.tx));
-    hkP1.ty = Math.max(HK_H / 2 + HK_PADDLE_R + 2, Math.min(HK_H - HK_PADDLE_R - 4, hkP1.ty));
+    const p1R = getPaddleRadius(hkP1);
+    const p2R = getPaddleRadius(hkP2);
 
-    hkP2.tx = Math.max(HK_PADDLE_R + 4, Math.min(HK_W - HK_PADDLE_R - 4, hkP2.tx));
-    hkP2.ty = Math.max(HK_PADDLE_R + 4, Math.min(HK_H / 2 - HK_PADDLE_R - 2, hkP2.ty));
+    // Clamp paddle targets to respective halves & keep out of corners
+    hkP1.tx = Math.max(p1R + 4, Math.min(HK_W - p1R - 4, hkP1.tx));
+    hkP1.ty = Math.max(HK_H / 2 + p1R + 2, Math.min(HK_H - p1R - 4, hkP1.ty));
+
+    hkP2.tx = Math.max(p2R + 4, Math.min(HK_W - p2R - 4, hkP2.tx));
+    hkP2.ty = Math.max(p2R + 4, Math.min(HK_H / 2 - p2R - 2, hkP2.ty));
 
     // Smoothly track finger & compute velocity for smash physics
     const prev1X = hkP1.x, prev1Y = hkP1.y;
     hkP1.x += (hkP1.tx - hkP1.x) * 0.55;
     hkP1.y += (hkP1.ty - hkP1.y) * 0.55;
-    resolveHockeyCornerBounce(hkP1, HK_PADDLE_R, false);
+    resolveHockeyCornerBounce(hkP1, p1R, false);
     hkP1.vx = hkP1.x - prev1X;
     hkP1.vy = hkP1.y - prev1Y;
 
     const prev2X = hkP2.x, prev2Y = hkP2.y;
     hkP2.x += (hkP2.tx - hkP2.x) * 0.55;
     hkP2.y += (hkP2.ty - hkP2.y) * 0.55;
-    resolveHockeyCornerBounce(hkP2, HK_PADDLE_R, false);
+    resolveHockeyCornerBounce(hkP2, p2R, false);
     hkP2.vx = hkP2.x - prev2X;
     hkP2.vy = hkP2.y - prev2Y;
 
@@ -7318,89 +7618,136 @@
       return;
     }
 
-    // 2 substeps per frame so fast smash never tunnels through paddles or walls!
+    // Spawn & age items when item mode is enabled
+    if (hockeyItemsEnabled) {
+      if (hkItems.length === 0) {
+        hkItemSpawnTimer--;
+        if (hkItemSpawnTimer <= 0) {
+          spawnHockeyItem();
+          hkItemSpawnTimer = 360 + Math.floor(Math.random() * 140);
+        }
+      } else {
+        for (let i = hkItems.length - 1; i >= 0; i--) {
+          hkItems[i].life--;
+          if (hkItems[i].life <= 0) hkItems.splice(i, 1);
+        }
+      }
+    }
+
+    // 2 substeps per frame for all active pucks!
     for (let sub = 0; sub < 2; sub++) {
-      hkPuck.x += hkPuck.vx * 0.5;
-      hkPuck.y += hkPuck.vy * 0.5;
+      for (let pi = 0; pi < hkPucks.length; pi++) {
+        const pk = hkPucks[pi];
+        pk.x += pk.vx * 0.5;
+        pk.y += pk.vy * 0.5;
 
-      // Ice friction (very low for smooth air hockey glide)
-      hkPuck.vx *= 0.996;
-      hkPuck.vy *= 0.996;
-      if (Math.hypot(hkPuck.vx, hkPuck.vy) < 7.5) hkPuck.fire = false;
+        // Ice friction (very low for smooth air hockey glide)
+        pk.vx *= 0.996;
+        pk.vy *= 0.996;
+        if (Math.hypot(pk.vx, pk.vy) < 7.5) pk.fire = false;
 
-      // Left & Right wall bounce
-      if (hkPuck.x - HK_PUCK_R < 4) {
-        hkPuck.x = 4 + HK_PUCK_R;
-        hkPuck.vx = Math.abs(hkPuck.vx) * 0.96;
-        playSoundHockeyWall();
-      } else if (hkPuck.x + HK_PUCK_R > HK_W - 4) {
-        hkPuck.x = HK_W - 4 - HK_PUCK_R;
-        hkPuck.vx = -Math.abs(hkPuck.vx) * 0.96;
-        playSoundHockeyWall();
-      }
-
-      const inGoalMouthX = (hkPuck.x > HK_GOAL_LEFT + HK_PUCK_R * 0.4 && hkPuck.x < HK_GOAL_RIGHT - HK_PUCK_R * 0.4);
-
-      // Top wall / 2P Goal check
-      if (hkPuck.y - HK_PUCK_R < 4) {
-        if (inGoalMouthX) {
-          if (hkPuck.y < -6) {
-            onHockeyGoal(1); // P1 scores!
-            return;
-          }
-        } else {
-          hkPuck.y = 4 + HK_PUCK_R;
-          hkPuck.vy = Math.abs(hkPuck.vy) * 0.96;
+        // Left & Right wall bounce
+        if (pk.x - HK_PUCK_R < 4) {
+          pk.x = 4 + HK_PUCK_R;
+          pk.vx = Math.abs(pk.vx) * 0.96;
+          playSoundHockeyWall();
+        } else if (pk.x + HK_PUCK_R > HK_W - 4) {
+          pk.x = HK_W - 4 - HK_PUCK_R;
+          pk.vx = -Math.abs(pk.vx) * 0.96;
           playSoundHockeyWall();
         }
-      }
-      // Bottom wall / 1P Goal check
-      if (hkPuck.y + HK_PUCK_R > HK_H - 4) {
-        if (inGoalMouthX) {
-          if (hkPuck.y > HK_H + 6) {
-            onHockeyGoal(2); // P2 scores!
-            return;
+
+        const inGoalMouthX = (pk.x > HK_GOAL_LEFT + HK_PUCK_R * 0.4 && pk.x < HK_GOAL_RIGHT - HK_PUCK_R * 0.4);
+
+        // Top wall / 2P Goal check (with Goal Barrier!)
+        if (pk.y - HK_PUCK_R < 4) {
+          if (inGoalMouthX) {
+            if (hkBarrierP2 > 0) {
+              hkBarrierP2 = 0;
+              pk.y = 4 + HK_PUCK_R + 4;
+              pk.vy = Math.max(7.5, Math.abs(pk.vy) * 1.05);
+              playSoundHockeyHit(true);
+              spawnHockeyBurst(pk.x, 10, '#ffd700', 20);
+              showHockeyGoalBanner('🛡️ 2P バリアセーブ！');
+            } else if (pk.y < -6) {
+              onHockeyGoal(1); // P1 scores!
+              return;
+            }
+          } else {
+            pk.y = 4 + HK_PUCK_R;
+            pk.vy = Math.abs(pk.vy) * 0.96;
+            playSoundHockeyWall();
           }
-        } else {
-          hkPuck.y = HK_H - 4 - HK_PUCK_R;
-          hkPuck.vy = -Math.abs(hkPuck.vy) * 0.96;
-          playSoundHockeyWall();
+        }
+        // Bottom wall / 1P Goal check (with Goal Barrier!)
+        if (pk.y + HK_PUCK_R > HK_H - 4) {
+          if (inGoalMouthX) {
+            if (hkBarrierP1 > 0) {
+              hkBarrierP1 = 0;
+              pk.y = HK_H - 4 - HK_PUCK_R - 4;
+              pk.vy = -Math.max(7.5, Math.abs(pk.vy) * 1.05);
+              playSoundHockeyHit(true);
+              spawnHockeyBurst(pk.x, HK_H - 10, '#ffd700', 20);
+              showHockeyGoalBanner('🛡️ 1P バリアセーブ！');
+            } else if (pk.y > HK_H + 6) {
+              onHockeyGoal(2); // P2 scores!
+              return;
+            }
+          } else {
+            pk.y = HK_H - 4 - HK_PUCK_R;
+            pk.vy = -Math.abs(pk.vy) * 0.96;
+            playSoundHockeyWall();
+          }
+        }
+
+        // 4隅の斜めコーナーバンパー反射（スタック完全防止）
+        resolveHockeyCornerBounce(pk, HK_PUCK_R, true);
+
+        resolvePaddlePuckCollision(hkP1, true, pk);
+        resolvePaddlePuckCollision(hkP2, false, pk);
+
+        // パドル衝突直後に角・壁へめり込まないよう再ガード
+        resolveHockeyCornerBounce(pk, HK_PUCK_R, true);
+
+        // Item pickup check
+        for (let ii = hkItems.length - 1; ii >= 0; ii--) {
+          const it = hkItems[ii];
+          if (Math.hypot(pk.x - it.x, pk.y - it.y) < HK_PUCK_R + it.r) {
+            hkItems.splice(ii, 1);
+            applyHockeyItem(it, pk);
+            break;
+          }
         }
       }
-
-      // 4隅の斜めコーナーバンパー反射（スタック完全防止）
-      resolveHockeyCornerBounce(hkPuck, HK_PUCK_R, true);
-
-      resolvePaddlePuckCollision(hkP1, true);
-      resolvePaddlePuckCollision(hkP2, false);
-
-      // パドル衝突直後に角・壁へめり込まないよう再ガード
-      resolveHockeyCornerBounce(hkPuck, HK_PUCK_R, true);
     }
 
-    // アンチスタック監視：壁際や四隅で低速停滞したら自動で中央方向へ弾き出す！
-    const curPuckSpd = Math.hypot(hkPuck.vx, hkPuck.vy);
-    const nearEdge = (hkPuck.x < 56 || hkPuck.x > HK_W - 56 || hkPuck.y < 64 || hkPuck.y > HK_H - 64);
-    if (nearEdge && curPuckSpd < 1.35) {
-      hkStuckFrames++;
-      if (hkStuckFrames >= 32) {
-        const toCX = HK_W / 2 - hkPuck.x;
-        const toCY = HK_H / 2 - hkPuck.y;
-        const distC = Math.hypot(toCX, toCY) || 1;
-        hkPuck.vx = (toCX / distC) * 5.6 + (Math.random() - 0.5) * 1.4;
-        hkPuck.vy = (toCY / distC) * 5.6 + (Math.random() - 0.5) * 1.4;
-        hkStuckFrames = 0;
-        hkCpuRetreatFrames = 16;
-        spawnHockeyBurst(hkPuck.x, hkPuck.y, '#74b9ff', 10);
-        playSoundHockeyWall();
+    // アンチスタック監視 & トレイル記録（全雪玉対象）
+    hkPucks.forEach(pk => {
+      const curPuckSpd = Math.hypot(pk.vx, pk.vy);
+      const nearEdge = (pk.x < 56 || pk.x > HK_W - 56 || pk.y < 64 || pk.y > HK_H - 64);
+      if (nearEdge && curPuckSpd < 1.35) {
+        pk.stuckFrames = (pk.stuckFrames || 0) + 1;
+        if (pk === hkPuck) hkStuckFrames = pk.stuckFrames;
+        if (pk.stuckFrames >= 32) {
+          const toCX = HK_W / 2 - pk.x;
+          const toCY = HK_H / 2 - pk.y;
+          const distC = Math.hypot(toCX, toCY) || 1;
+          pk.vx = (toCX / distC) * 5.6 + (Math.random() - 0.5) * 1.4;
+          pk.vy = (toCY / distC) * 5.6 + (Math.random() - 0.5) * 1.4;
+          pk.stuckFrames = 0;
+          if (pk === hkPuck) hkStuckFrames = 0;
+          hkCpuRetreatFrames = 16;
+          spawnHockeyBurst(pk.x, pk.y, '#74b9ff', 10);
+          playSoundHockeyWall();
+        }
+      } else {
+        pk.stuckFrames = 0;
+        if (pk === hkPuck) hkStuckFrames = 0;
       }
-    } else {
-      hkStuckFrames = 0;
-    }
 
-    // Record puck trail
-    hkPuck.trail.push({ x: hkPuck.x, y: hkPuck.y, fire: hkPuck.fire });
-    if (hkPuck.trail.length > 10) hkPuck.trail.shift();
+      pk.trail.push({ x: pk.x, y: pk.y, fire: pk.fire });
+      if (pk.trail.length > 10) pk.trail.shift();
+    });
   }
 
   function onHockeyGoal(scorer) {
@@ -7497,39 +7844,92 @@
     hockeyCtx.arc(HK_W / 2, HK_H, HK_GOAL_W / 2, Math.PI, Math.PI * 2);
     hockeyCtx.stroke();
 
-    // 2. Puck trail
-    hkPuck.trail.forEach((pt, idx) => {
-      const a = ((idx + 1) / hkPuck.trail.length) * (pt.fire ? 0.65 : 0.3);
-      hockeyCtx.fillStyle = pt.fire ? `rgba(255, 165, 2, ${a.toFixed(2)})` : `rgba(180, 235, 255, ${a.toFixed(2)})`;
+    // Goal Shields (when Barrier item is active!)
+    if (hkBarrierP2 > 0) {
+      hockeyCtx.strokeStyle = '#ffd700';
+      hockeyCtx.lineWidth = 6;
       hockeyCtx.beginPath();
-      hockeyCtx.arc(pt.x, pt.y, HK_PUCK_R * ((idx + 2) / (hkPuck.trail.length + 2)), 0, Math.PI * 2);
+      hockeyCtx.moveTo(HK_GOAL_LEFT, 6);
+      hockeyCtx.lineTo(HK_GOAL_RIGHT, 6);
+      hockeyCtx.stroke();
+      hockeyCtx.font = '15px sans-serif';
+      hockeyCtx.textAlign = 'center';
+      hockeyCtx.textBaseline = 'middle';
+      hockeyCtx.fillText('🛡️', HK_W / 2, 16);
+    }
+    if (hkBarrierP1 > 0) {
+      hockeyCtx.strokeStyle = '#ffd700';
+      hockeyCtx.lineWidth = 6;
+      hockeyCtx.beginPath();
+      hockeyCtx.moveTo(HK_GOAL_LEFT, HK_H - 6);
+      hockeyCtx.lineTo(HK_GOAL_RIGHT, HK_H - 6);
+      hockeyCtx.stroke();
+      hockeyCtx.font = '15px sans-serif';
+      hockeyCtx.textAlign = 'center';
+      hockeyCtx.textBaseline = 'middle';
+      hockeyCtx.fillText('🛡️', HK_W / 2, HK_H - 16);
+    }
+
+    // 1.5 Draw Active Items on Ice
+    hkItems.forEach(it => {
+      const pulse = it.r + Math.sin(hkFrameCount * 0.16) * 2.8;
+      hockeyCtx.save();
+      hockeyCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      hockeyCtx.beginPath();
+      hockeyCtx.arc(it.x, it.y, pulse, 0, Math.PI * 2);
       hockeyCtx.fill();
+      hockeyCtx.strokeStyle = it.color;
+      hockeyCtx.lineWidth = 3;
+      hockeyCtx.stroke();
+      hockeyCtx.font = '20px sans-serif';
+      hockeyCtx.textAlign = 'center';
+      hockeyCtx.textBaseline = 'middle';
+      hockeyCtx.fillText(it.icon, it.x, it.y + 1);
+      hockeyCtx.restore();
     });
 
-    // 3. Draw Snowball Puck
-    hockeyCtx.save();
-    hockeyCtx.fillStyle = hkPuck.fire ? '#ffeaa7' : '#ffffff';
-    hockeyCtx.beginPath();
-    hockeyCtx.arc(hkPuck.x, hkPuck.y, HK_PUCK_R, 0, Math.PI * 2);
-    hockeyCtx.fill();
-    hockeyCtx.lineWidth = 2.5;
-    hockeyCtx.strokeStyle = hkPuck.fire ? '#ff6348' : '#74b9ff';
-    hockeyCtx.stroke();
-    hockeyCtx.font = '16px sans-serif';
-    hockeyCtx.textAlign = 'center';
-    hockeyCtx.textBaseline = 'middle';
-    hockeyCtx.fillText(hkPuck.fire ? '🔥' : '❄️', hkPuck.x, hkPuck.y + 1);
-    hockeyCtx.restore();
+    // 2 & 3. Draw All Snowball Pucks (supports Multi-ball!)
+    hkPucks.forEach(pk => {
+      pk.trail.forEach((pt, idx) => {
+        const a = ((idx + 1) / pk.trail.length) * (pt.fire ? 0.65 : 0.3);
+        hockeyCtx.fillStyle = pt.fire ? `rgba(255, 165, 2, ${a.toFixed(2)})` : `rgba(180, 235, 255, ${a.toFixed(2)})`;
+        hockeyCtx.beginPath();
+        hockeyCtx.arc(pt.x, pt.y, HK_PUCK_R * ((idx + 2) / (pk.trail.length + 2)), 0, Math.PI * 2);
+        hockeyCtx.fill();
+      });
 
-    // 4. Draw Paddles (P1 Red Santa bottom, P2 Blue Reindeer top)
+      hockeyCtx.save();
+      hockeyCtx.fillStyle = pk.fire ? '#ffeaa7' : '#ffffff';
+      hockeyCtx.beginPath();
+      hockeyCtx.arc(pk.x, pk.y, HK_PUCK_R, 0, Math.PI * 2);
+      hockeyCtx.fill();
+      hockeyCtx.lineWidth = 2.5;
+      hockeyCtx.strokeStyle = pk.fire ? '#ff6348' : '#74b9ff';
+      hockeyCtx.stroke();
+      hockeyCtx.font = '16px sans-serif';
+      hockeyCtx.textAlign = 'center';
+      hockeyCtx.textBaseline = 'middle';
+      hockeyCtx.fillText(pk.fire ? '🔥' : '❄️', pk.x, pk.y + 1);
+      hockeyCtx.restore();
+    });
+
+    // 4. Draw Paddles (P1 Red Santa bottom, P2 Blue Reindeer top — supports Big Paddle!)
     [
       { p: hkP1, fill: '#d63031', ring: '#ffd700', icon: '🎅' },
       { p: hkP2, fill: '#0984e3', ring: '#74b9ff', icon: '🦌' }
     ].forEach(item => {
+      const r = getPaddleRadius(item.p);
       hockeyCtx.save();
+      if (item.p.bigTimer > 0) {
+        hockeyCtx.strokeStyle = 'rgba(255, 215, 0, 0.75)';
+        hockeyCtx.lineWidth = 3;
+        hockeyCtx.beginPath();
+        hockeyCtx.arc(item.p.x, item.p.y, r + 5, 0, Math.PI * 2);
+        hockeyCtx.stroke();
+      }
       hockeyCtx.fillStyle = item.fill;
       hockeyCtx.beginPath();
-      hockeyCtx.arc(item.p.x, item.p.y, HK_PADDLE_R, 0, Math.PI * 2);
+      hockeyCtx.arc(item.p.x, item.p.y, r, 0, Math.PI * 2);
       hockeyCtx.fill();
       hockeyCtx.lineWidth = 3.5;
       hockeyCtx.strokeStyle = item.ring;
@@ -7538,10 +7938,10 @@
       hockeyCtx.strokeStyle = 'rgba(255,255,255,0.45)';
       hockeyCtx.lineWidth = 2;
       hockeyCtx.beginPath();
-      hockeyCtx.arc(item.p.x, item.p.y, HK_PADDLE_R * 0.62, 0, Math.PI * 2);
+      hockeyCtx.arc(item.p.x, item.p.y, r * 0.62, 0, Math.PI * 2);
       hockeyCtx.stroke();
 
-      hockeyCtx.font = '21px sans-serif';
+      hockeyCtx.font = item.p.bigTimer > 0 ? '28px sans-serif' : '21px sans-serif';
       hockeyCtx.textAlign = 'center';
       hockeyCtx.textBaseline = 'middle';
       hockeyCtx.fillText(item.icon, item.p.x, item.p.y + 1);
@@ -7710,6 +8110,347 @@
     document.getElementById('hockey-result-overlay').classList.remove('hidden');
     launchConfetti();
     playFanfare();
+  }
+
+  // ========================================================
+  // GAME 9: MY CHRISTMAS TREE DECORATING WORKSHOP
+  // ========================================================
+  const TREE_W = 340;
+  const TREE_H = 380;
+  const treeCanvas = document.getElementById('tree-canvas');
+  const treeCtx = treeCanvas ? treeCanvas.getContext('2d') : null;
+
+  let treeRunning = false;
+  let treeAnimId = null;
+  let treeFrame = 0;
+  let treeLitUp = false;
+  let treeSelectedOrn = '⭐';
+  let treeOrnaments = [];
+  let treeSparkles = [];
+  let treeSnow = [];
+
+  // 22 Fairy Light positions draped across the 4 boughs
+  const treeFairyLights = [
+    { x: 152, y: 108, c: '#ff4757' }, { x: 170, y: 114, c: '#ffd700' }, { x: 188, y: 108, c: '#2ed573' },
+    { x: 132, y: 156, c: '#70a1ff' }, { x: 154, y: 164, c: '#ffd700' }, { x: 178, y: 164, c: '#ff6b81' }, { x: 202, y: 155, c: '#ff9f1a' },
+    { x: 108, y: 212, c: '#2ed573' }, { x: 136, y: 222, c: '#ff4757' }, { x: 168, y: 226, c: '#ffd700' }, { x: 198, y: 222, c: '#70a1ff' }, { x: 226, y: 210, c: '#ff6b81' },
+    { x: 86,  y: 274, c: '#ffd700' }, { x: 118, y: 286, c: '#70a1ff' }, { x: 152, y: 292, c: '#ff4757' }, { x: 186, y: 292, c: '#2ed573' }, { x: 218, y: 286, c: '#ff9f1a' }, { x: 250, y: 274, c: '#ff6b81' }
+  ];
+
+  window.selectTreeOrnament = function(orn) {
+    treeSelectedOrn = orn;
+    document.querySelectorAll('[data-orn]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.orn === orn);
+    });
+    initAudio();
+    playBellNote(659.25, 0.14, 0.22);
+  };
+
+  function placeTreeOrnament(x, y, forcedOrn = null) {
+    const orn = forcedOrn || treeSelectedOrn;
+    let px = Math.max(24, Math.min(TREE_W - 24, x));
+    let py = Math.max(30, Math.min(TREE_H - 22, y));
+
+    // Snap star gently onto tree topper if tapped near the peak!
+    if (orn === '⭐' && py < 105 && Math.abs(px - TREE_W / 2) < 65) {
+      px = TREE_W / 2;
+      py = 52;
+    }
+
+    treeOrnaments.push({
+      orn,
+      x: px,
+      y: py,
+      scale: 0.2,
+      bornFrame: treeFrame
+    });
+
+    // Sparkle burst on placement
+    for (let i = 0; i < 8; i++) {
+      const a = (Math.PI * 2 * i) / 8;
+      treeSparkles.push({
+        x: px,
+        y: py,
+        vx: Math.cos(a) * (1.4 + Math.random() * 1.6),
+        vy: Math.sin(a) * (1.4 + Math.random() * 1.6),
+        color: '#ffd700',
+        life: 22
+      });
+    }
+
+    if (!forcedOrn) {
+      initAudio();
+      const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      playBellNote(notes[treeOrnaments.length % notes.length], 0.2, 0.26);
+    }
+  }
+
+  window.undoTreeOrnament = function() {
+    if (treeOrnaments.length > 0) {
+      treeOrnaments.pop();
+      initAudio();
+      playTone(380, 'triangle', 0.08, 0.2);
+    }
+  };
+
+  window.clearTreeOrnaments = function() {
+    treeOrnaments = [];
+    treeLitUp = false;
+    updateTreeLightUI();
+    initAudio();
+    playTone(300, 'triangle', 0.1, 0.22);
+  };
+
+  window.autoDecorateTree = function() {
+    initAudio();
+    treeOrnaments = [];
+    const preset = [
+      { orn: '⭐', x: 170, y: 52 },
+      { orn: '🔴', x: 155, y: 118 }, { orn: '🟡', x: 186, y: 122 },
+      { orn: '🎀', x: 170, y: 150 }, { orn: '🔵', x: 136, y: 176 }, { orn: '🔴', x: 204, y: 178 },
+      { orn: '🔔', x: 168, y: 196 }, { orn: '🍬', x: 122, y: 230 }, { orn: '🟡', x: 162, y: 242 },
+      { orn: '🎀', x: 214, y: 232 }, { orn: '🔵', x: 102, y: 282 }, { orn: '🔴', x: 146, y: 290 },
+      { orn: '🎅', x: 190, y: 274 }, { orn: '🔔', x: 234, y: 284 },
+      { orn: '🎁', x: 112, y: 344 }, { orn: '⛄', x: 234, y: 342 }, { orn: '🎁', x: 148, y: 350 }
+    ];
+    preset.forEach(p => placeTreeOrnament(p.x, p.y, p.orn));
+    playSoundSuccess();
+    setTimeout(() => playBellNote(1046.5, 0.3, 0.3), 120);
+  };
+
+  function updateTreeLightUI() {
+    const scr = document.getElementById('tree-screen');
+    const btn = document.getElementById('tree-light-btn');
+    if (scr) scr.classList.toggle('lit-up', treeLitUp);
+    if (btn) {
+      btn.classList.toggle('lit', treeLitUp);
+      btn.textContent = treeLitUp ? '☀️ かざりつけにもどる' : '💡 点灯スイッチ！（ライトアップ✨）';
+    }
+  }
+
+  window.toggleTreeLightUp = function() {
+    initAudio();
+    treeLitUp = !treeLitUp;
+    updateTreeLightUI();
+
+    if (treeLitUp) {
+      // Magical tree lighting ceremony!
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach((f, idx) => setTimeout(() => playBellNote(f, 0.45, 0.34), idx * 95));
+      launchConfetti();
+      if (treeOrnaments.length >= 5) unlockSantaLetter();
+      showSnowTreasureToast(`🎄✨ ${userNickname} のクリスマスツリーが点灯したよ！！ ✨🎄`);
+    } else {
+      playTone(440, 'triangle', 0.1, 0.22);
+    }
+  };
+
+  function renderTreeWorkshop() {
+    if (!treeCtx || !treeCtx.lineTo || !treeCtx.closePath) return;
+    treeFrame++;
+
+    // 1. Background sky
+    treeCtx.fillStyle = treeLitUp ? '#081229' : '#122c3c';
+    treeCtx.fillRect(0, 0, TREE_W, TREE_H);
+
+    // Twinkling night stars when lit up
+    if (treeLitUp) {
+      for (let i = 0; i < 24; i++) {
+        const sx = (i * 47 + 19) % TREE_W;
+        const sy = (i * 29 + 11) % 240;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(treeFrame * 0.05 + i));
+        treeCtx.fillStyle = `rgba(255, 248, 196, ${tw.toFixed(2)})`;
+        treeCtx.beginPath();
+        treeCtx.arc(sx, sy, 1.3 + (i % 3) * 0.6, 0, Math.PI * 2);
+        treeCtx.fill();
+      }
+    }
+
+    // Snowy ground hill
+    treeCtx.fillStyle = treeLitUp ? '#dcecff' : '#eef7ff';
+    treeCtx.beginPath();
+    treeCtx.arc(TREE_W / 2, TREE_H + 170, 260, Math.PI, Math.PI * 2);
+    treeCtx.fill();
+
+    // 2. Tree Trunk & Red Skirt
+    treeCtx.fillStyle = '#5c3a21';
+    treeCtx.fillRect(TREE_W / 2 - 20, 298, 40, 48);
+    treeCtx.fillStyle = '#c0392b';
+    treeCtx.beginPath();
+    treeCtx.arc(TREE_W / 2, 344, 48, Math.PI, Math.PI * 2);
+    treeCtx.fill();
+
+    // 3. 4-Tier Lush Pine Boughs
+    const tiers = [
+      { topY: 205, botY: 312, halfW: 122, color: treeLitUp ? '#11422c' : '#1b5e3d' },
+      { topY: 148, botY: 252, halfW: 98,  color: treeLitUp ? '#165236' : '#217049' },
+      { topY: 96,  botY: 192, halfW: 74,  color: treeLitUp ? '#1a6140' : '#278254' },
+      { topY: 52,  botY: 136, halfW: 48,  color: treeLitUp ? '#1f704a' : '#2e9660' }
+    ];
+    tiers.forEach(t => {
+      treeCtx.fillStyle = t.color;
+      treeCtx.beginPath();
+      treeCtx.moveTo(TREE_W / 2, t.topY);
+      treeCtx.lineTo(TREE_W / 2 + t.halfW, t.botY);
+      treeCtx.lineTo(TREE_W / 2 - t.halfW, t.botY);
+      treeCtx.closePath();
+      treeCtx.fill();
+
+      // Subtle snow frosting on lower edge
+      treeCtx.strokeStyle = 'rgba(235, 248, 255, 0.55)';
+      treeCtx.lineWidth = 3;
+      treeCtx.beginPath();
+      treeCtx.moveTo(TREE_W / 2 - t.halfW + 4, t.botY);
+      treeCtx.lineTo(TREE_W / 2 + t.halfW - 4, t.botY);
+      treeCtx.stroke();
+    });
+
+    // 4. Fairy Lights Garland
+    treeFairyLights.forEach((lt, idx) => {
+      const blink = 0.45 + 0.55 * Math.sin(treeFrame * (treeLitUp ? 0.12 : 0.05) + idx * 0.9);
+      if (treeLitUp) {
+        // Radiant glow halo when lit up!
+        treeCtx.fillStyle = lt.c;
+        treeCtx.globalAlpha = 0.28 * blink;
+        treeCtx.beginPath();
+        treeCtx.arc(lt.x, lt.y, 13, 0, Math.PI * 2);
+        treeCtx.fill();
+        treeCtx.globalAlpha = 0.95;
+        treeCtx.beginPath();
+        treeCtx.arc(lt.x, lt.y, 4.5, 0, Math.PI * 2);
+        treeCtx.fill();
+        treeCtx.fillStyle = '#fff';
+        treeCtx.beginPath();
+        treeCtx.arc(lt.x - 1, lt.y - 1, 1.6, 0, Math.PI * 2);
+        treeCtx.fill();
+        treeCtx.globalAlpha = 1;
+      } else {
+        treeCtx.fillStyle = lt.c;
+        treeCtx.globalAlpha = 0.55;
+        treeCtx.beginPath();
+        treeCtx.arc(lt.x, lt.y, 3.2, 0, Math.PI * 2);
+        treeCtx.fill();
+        treeCtx.globalAlpha = 1;
+      }
+    });
+
+    // 5. Placed Ornaments
+    treeOrnaments.forEach(item => {
+      if (item.scale < 1) item.scale = Math.min(1, item.scale + 0.12);
+      treeCtx.save();
+      treeCtx.translate(item.x, item.y);
+      treeCtx.scale(item.scale, item.scale);
+
+      // Extra golden aura on stars & balls when lit up!
+      if (treeLitUp && (item.orn === '⭐' || item.orn === '🔴' || item.orn === '🟡' || item.orn === '🔵')) {
+        const gR = item.orn === '⭐' ? 28 + Math.sin(treeFrame * 0.14) * 5 : 16;
+        treeCtx.fillStyle = item.orn === '⭐' ? 'rgba(255, 225, 90, 0.35)' : 'rgba(255, 240, 180, 0.25)';
+        treeCtx.beginPath();
+        treeCtx.arc(0, 0, gR, 0, Math.PI * 2);
+        treeCtx.fill();
+      }
+
+      if (item.orn === '🔴' || item.orn === '🟡' || item.orn === '🔵') {
+        const col = item.orn === '🔴' ? '#e74c3c' : (item.orn === '🟡' ? '#f1c40f' : '#3498db');
+        treeCtx.fillStyle = col;
+        treeCtx.beginPath();
+        treeCtx.arc(0, 0, 10.5, 0, Math.PI * 2);
+        treeCtx.fill();
+        treeCtx.strokeStyle = 'rgba(255,255,255,0.55)';
+        treeCtx.lineWidth = 1.2;
+        treeCtx.stroke();
+        // Gloss highlight
+        treeCtx.fillStyle = 'rgba(255,255,255,0.75)';
+        treeCtx.beginPath();
+        treeCtx.arc(-3.5, -3.5, 3, 0, Math.PI * 2);
+        treeCtx.fill();
+      } else {
+        treeCtx.font = item.orn === '⭐' ? '34px sans-serif' : '24px sans-serif';
+        treeCtx.textAlign = 'center';
+        treeCtx.textBaseline = 'middle';
+        treeCtx.fillText(item.orn, 0, 1);
+      }
+      treeCtx.restore();
+    });
+
+    // 6. Falling Snow in Tree Scene
+    treeCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    treeSnow.forEach(s => {
+      s.y += s.vy;
+      s.x += s.vx;
+      if (s.y > TREE_H) { s.y = -4; s.x = Math.random() * TREE_W; }
+      if (s.x < 0) s.x = TREE_W;
+      if (s.x > TREE_W) s.x = 0;
+      treeCtx.beginPath();
+      treeCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      treeCtx.fill();
+    });
+
+    // 7. Placement Sparkles
+    for (let i = treeSparkles.length - 1; i >= 0; i--) {
+      const sp = treeSparkles[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.life--;
+      treeCtx.fillStyle = `rgba(255, 215, 0, ${(sp.life / 22).toFixed(2)})`;
+      treeCtx.beginPath();
+      treeCtx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2);
+      treeCtx.fill();
+      if (sp.life <= 0) treeSparkles.splice(i, 1);
+    }
+  }
+
+  function treeLoop() {
+    if (!treeRunning) return;
+    renderTreeWorkshop();
+    treeAnimId = requestAnimationFrame(treeLoop);
+  }
+
+  function initTreeWorkshop() {
+    stopTreeWorkshop();
+    if (treeCanvas) {
+      treeCanvas.width = TREE_W;
+      treeCanvas.height = TREE_H;
+    }
+    updateNicknameUI();
+    updateTreeLightUI();
+    if (treeSnow.length === 0) {
+      for (let i = 0; i < 24; i++) {
+        treeSnow.push({
+          x: Math.random() * TREE_W,
+          y: Math.random() * TREE_H,
+          r: 1.5 + Math.random() * 2,
+          vy: 0.45 + Math.random() * 0.65,
+          vx: (Math.random() - 0.5) * 0.3
+        });
+      }
+    }
+    treeRunning = true;
+    treeAnimId = requestAnimationFrame(treeLoop);
+  }
+
+  function stopTreeWorkshop() {
+    treeRunning = false;
+    if (treeAnimId) cancelAnimationFrame(treeAnimId);
+  }
+
+  if (treeCanvas) {
+    const handleTreeTap = (clientX, clientY) => {
+      if (!treeRunning) return;
+      const rect = treeCanvas.getBoundingClientRect ? treeCanvas.getBoundingClientRect() : { left: 0, top: 0, width: TREE_W, height: TREE_H };
+      const x = ((clientX - rect.left) / (rect.width || TREE_W)) * TREE_W;
+      const y = ((clientY - rect.top) / (rect.height || TREE_H)) * TREE_H;
+      placeTreeOrnament(x, y);
+    };
+    treeCanvas.addEventListener('touchstart', e => {
+      if (!treeRunning) return;
+      e.preventDefault();
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t) handleTreeTap(t.clientX, t.clientY);
+    }, { passive: false });
+    treeCanvas.addEventListener('mousedown', e => {
+      handleTreeTap(e.clientX, e.clientY);
+    });
   }
 
   // Initialize Letter Lock State

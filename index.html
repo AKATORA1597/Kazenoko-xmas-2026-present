@@ -7238,6 +7238,10 @@
   let hockeyShakeFrames = 0;
   let hkStuckFrames = 0;
   let hkCpuRetreatFrames = 0;
+  let hkCpuServeDelay = 0;
+  let hkGoalLock = false;
+  let hkMatchOver = false;
+  let hkEndTimeout = null;
   let hkItemSpawnTimer = 260;
   let hkBarrierP1 = 0; // 1 = active shield blocking 1 goal
   let hkBarrierP2 = 0;
@@ -7335,7 +7339,10 @@
     hkBarrierP2 = 0;
     hkStuckFrames = 0;
     hkCpuRetreatFrames = 0;
-    hockeyPauseFrames = 36;
+    hkGoalLock = false;
+    // CPU側サーブ時はポーズ解除後にさらにワンテンポ置いてから打ち出す！
+    hkCpuServeDelay = serveToP1 ? 0 : 34;
+    hockeyPauseFrames = 84; // 約1.4秒のしっかり構えられるインターバル！
   }
 
   function spawnHockeyItem() {
@@ -7503,8 +7510,23 @@
   }
 
   function updateHockeyCPU() {
+    // ポーズ中やサーブ待機中は初期位置でじっと待機（早打ち完全防止！）
+    if (hockeyPauseFrames > 0 || hkMatchOver) {
+      hkP2.tx = HK_W / 2;
+      hkP2.ty = 72;
+      return;
+    }
+    if (hkCpuServeDelay > 0) {
+      hkCpuServeDelay--;
+      hkP2.tx = HK_W / 2;
+      hkP2.ty = 72;
+      return;
+    }
+
     const isHard = hockeyMode === 'cpu_hard';
-    const maxSpd = isHard ? 6.6 : 4.4;
+    // サーブ直後の初動は少し優しめの速度で打ち出す
+    const isInitialServe = (hkPuck.lastHitter === 0 && hkPuck.y < HK_H / 2);
+    const maxSpd = isInitialServe ? (isHard ? 3.8 : 2.8) : (isHard ? 6.6 : 4.4);
     const p2R = getPaddleRadius(hkP2);
     // Pick the most threatening puck (closest to top goal!)
     let activePuck = hkPucks[0] || hkPuck;
@@ -7563,6 +7585,15 @@
   function stepHockeySimulation() {
     hkFrameCount++;
     if (hockeyShakeFrames > 0) hockeyShakeFrames--;
+    if (hkMatchOver) {
+      // 決着演出中はパーティクルのみ更新し、スコア・物理は完全停止！
+      for (let i = hkParticles.length - 1; i >= 0; i--) {
+        const p = hkParticles[i];
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy *= 0.94; p.life--;
+        if (p.life <= 0) hkParticles.splice(i, 1);
+      }
+      return;
+    }
     if (hkP1.bigTimer > 0) hkP1.bigTimer--;
     if (hkP2.bigTimer > 0) hkP2.bigTimer--;
 
@@ -7751,6 +7782,9 @@
   }
 
   function onHockeyGoal(scorer) {
+    if (hkGoalLock || hkMatchOver) return;
+    hkGoalLock = true;
+
     if (scorer === 1) hockeyScoreP1++;
     else hockeyScoreP2++;
 
@@ -7766,7 +7800,10 @@
     showHockeyGoalBanner(scorer === 1 ? '🎅 1P GOAL!! 🎉' : '🦌 2P GOAL!! 🎉');
 
     if (hockeyScoreP1 >= hockeyTargetScore || hockeyScoreP2 >= hockeyTargetScore) {
-      setTimeout(endHockeyGame, 650);
+      hkMatchOver = true;
+      hkPucks.forEach(p => { p.vx = 0; p.vy = 0; });
+      if (hkEndTimeout) clearTimeout(hkEndTimeout);
+      hkEndTimeout = setTimeout(endHockeyGame, 650);
     } else {
       resetHockeyRound(scorer === 2);
     }
@@ -7958,6 +7995,21 @@
     });
     hockeyCtx.globalAlpha = 1;
 
+    // 6. Round Serve Countdown Indicator (READY... / GO!!)
+    if (hockeyPauseFrames > 0 && !hkMatchOver) {
+      hockeyCtx.save();
+      const label = hockeyPauseFrames > 22 ? 'READY...' : 'GO!! ❄️';
+      hockeyCtx.font = '900 24px sans-serif';
+      hockeyCtx.textAlign = 'center';
+      hockeyCtx.textBaseline = 'middle';
+      hockeyCtx.lineWidth = 5;
+      hockeyCtx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+      hockeyCtx.fillStyle = hockeyPauseFrames > 22 ? '#ffeaa7' : '#2ed573';
+      hockeyCtx.strokeText(label, HK_W / 2, HK_H / 2);
+      hockeyCtx.fillText(label, HK_W / 2, HK_H / 2);
+      hockeyCtx.restore();
+    }
+
     hockeyCtx.restore();
   }
 
@@ -8060,6 +8112,9 @@
     hockeyScoreP2 = 0;
     hkParticles = [];
     hockeyShakeFrames = 0;
+    hkGoalLock = false;
+    hkMatchOver = false;
+    if (hkEndTimeout) clearTimeout(hkEndTimeout);
     hkP1.touchId = null;
     hkP2.touchId = null;
 
@@ -8068,7 +8123,8 @@
     if (s1) s1.textContent = '0';
     if (s2) s2.textContent = '0';
 
-    resetHockeyRound(Math.random() < 0.5);
+    // CPU戦の開幕はプレイヤー側サーブで落ち着いてスタート！
+    resetHockeyRound(hockeyMode === '2p' ? (Math.random() < 0.5) : true);
     document.getElementById('hockey-start-overlay').classList.add('hidden');
     document.getElementById('hockey-result-overlay').classList.add('hidden');
 
@@ -8080,6 +8136,7 @@
   function stopHockeyGame() {
     window.stopHockeyGame = stopHockeyGame;
     hockeyRunning = false;
+    if (hkEndTimeout) clearTimeout(hkEndTimeout);
     if (hockeyAnimId) cancelAnimationFrame(hockeyAnimId);
   }
 
